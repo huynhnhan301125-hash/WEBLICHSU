@@ -1,0 +1,645 @@
+<?php
+require_once APP_ROOT . '/models/TaiKhoan.php';
+require_once APP_ROOT . '/models/LoTrinh.php';
+require_once APP_ROOT . '/models/BaiHoc.php';
+require_once APP_ROOT . '/models/LuotXemVideo.php';
+require_once APP_ROOT . '/models/DeTracNghiem.php';
+require_once APP_ROOT . '/models/LuotLamBai.php';
+require_once APP_ROOT . '/services/ExamService.php';
+
+/**
+ * Điều khiển toàn bộ luồng học tập, xem video, làm bài thi và xem kết quả của Học viên.
+ */
+class StudentController extends Controller {
+
+    /**
+     * Hiển thị Bảng học tập: lọc theo lớp/lộ trình, tìm kiếm bài học, thống kê tiến độ và lịch sử thi.
+     */
+    public function dashboard(): void {
+        Auth::requireLogin();
+        $user         = Auth::getCurrentUser();
+        $userId       = (int)$user['id'];
+        $loTrinhModel = new LoTrinh();
+        $bhModel      = new BaiHoc();
+        $deModel      = new DeTracNghiem();
+        $luotModel    = new LuotLamBai();
+
+        $lop = trim($_GET['lop'] ?? 'all');
+        if (!in_array($lop, ['all', '10', '11', '12', 'on-thi'], true)) {
+            $lop = 'all';
+        }
+        $filterLop = ($lop !== 'all') ? $lop : null;
+
+        $loTrinhId = (int)($_GET['lotrinh'] ?? 0);
+        $keyword   = trim($_GET['q'] ?? '');
+        $tab       = trim($_GET['tab'] ?? '');
+        if ($tab === '') {
+            if ($keyword !== '') {
+                $tab = 'tat-ca';
+            } elseif ($lop === 'on-thi') {
+                $tab = 'de-thi';
+            } else {
+                $tab = 'lo-trinh';
+            }
+        }
+        if (!in_array($tab, ['lo-trinh', 'tat-ca', 'de-thi', 'lich-su'], true)) {
+            $tab = 'lo-trinh';
+        }
+
+        $selectedLoTrinh = null;
+        if ($loTrinhId > 0) {
+            $selectedLoTrinh = $loTrinhModel->getById($loTrinhId);
+            $danhSachLoTrinh = $selectedLoTrinh ? [$selectedLoTrinh] : [];
+        } else {
+            $danhSachLoTrinh = $loTrinhModel->getAll($filterLop);
+        }
+
+        foreach ($danhSachLoTrinh as &$lt) {
+            $lt['danh_sach_bai'] = $loTrinhModel->getBaiHocByLoTrinh((int)$lt['MaLoTrinh'], $keyword);
+        }
+        unset($lt);
+
+        $tatCaBaiHoc  = $bhModel->getAll($filterLop, $keyword);
+        $danhSachDe   = $deModel->getAll($filterLop);
+        $lichSu       = $luotModel->getLichSu($userId, 30);
+        $thongKe      = $luotModel->getThongKeHocTap($userId);
+        $completedIds = $luotModel->getCompletedBaiHocIds($userId);
+
+        $this->render('student/dashboard', [
+            'pageTitle'         => 'Bảng học tập — Sử Việt',
+            'user'              => $user,
+            'lop'               => $lop,
+            'tab'               => $tab,
+            'keyword'           => $keyword,
+            'selected_lo_trinh' => $selectedLoTrinh,
+            'lo_trinh'          => $danhSachLoTrinh,
+            'tat_ca_bai'        => $tatCaBaiHoc,
+            'danh_sach_de'      => $danhSachDe,
+            'lich_su'           => $lichSu,
+            'thong_ke'          => $thongKe,
+            'completed_ids'     => $completedIds,
+            'isHomePage'        => false,
+        ]);
+    }
+
+    /**
+     * Hiển thị trang hồ sơ cá nhân và đổi mật khẩu.
+     */
+    public function hoSo(): void {
+        Auth::requireLogin();
+        $user     = Auth::getCurrentUser();
+        $tkModel  = new TaiKhoan();
+        $taiKhoan = $tkModel->findById((int)$user['id']);
+
+        $this->render('student/ho-so', [
+            'pageTitle'  => 'Hồ sơ cá nhân — Sử Việt',
+            'tai_khoan'  => $taiKhoan,
+            'isHomePage' => false,
+        ]);
+    }
+
+    /**
+     * Xử lý cập nhật thông tin cá nhân hoặc đổi mật khẩu của học viên.
+     */
+    public function capNhatHoSo(): void {
+        Auth::requireLogin();
+        $user     = Auth::getCurrentUser();
+        $userId   = (int)$user['id'];
+        $tkModel  = new TaiKhoan();
+        $taiKhoan = $tkModel->findById($userId);
+
+        if (!$taiKhoan) {
+            $this->redirect('/dang-xuat');
+            return;
+        }
+
+        $action  = $_POST['form_action'] ?? 'update_profile';
+        $errors  = [];
+        $success = null;
+
+        if ($action === 'update_profile') {
+            $hoTen = trim($_POST['ho_ten'] ?? '');
+            $email = trim($_POST['email'] ?? '');
+
+            if ($hoTen === '') {
+                $errors[] = 'Họ và tên không được để trống.';
+            }
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $errors[] = 'Địa chỉ email không hợp lệ.';
+            } elseif ($tkModel->emailExistsForOther($email, $userId)) {
+                $errors[] = 'Email này đã được sử dụng bởi tài khoản khác.';
+            }
+
+            if (empty($errors)) {
+                $tkModel->updateProfile($userId, $hoTen, $email);
+                Auth::updateSessionHoTen($hoTen);
+                $taiKhoan = $tkModel->findById($userId);
+                $success  = 'Đã cập nhật thông tin cá nhân thành công!';
+            }
+        } elseif ($action === 'change_password') {
+            $matKhauCu  = $_POST['mat_khau_cu'] ?? '';
+            $matKhauMoi = $_POST['mat_khau_moi'] ?? '';
+            $xacNhan    = $_POST['xac_nhan_mat_khau'] ?? '';
+
+            $matchedOld = password_verify($matKhauCu, $taiKhoan['MatKhau']) || ($taiKhoan['MatKhau'] === $matKhauCu);
+            if (!$matchedOld) {
+                $errors[] = 'Mật khẩu hiện tại không chính xác.';
+            }
+            if (strlen($matKhauMoi) < 6) {
+                $errors[] = 'Mật khẩu mới phải có tối thiểu 6 ký tự.';
+            }
+            if ($matKhauMoi !== $xacNhan) {
+                $errors[] = 'Xác nhận mật khẩu mới không khớp.';
+            }
+
+            if (empty($errors)) {
+                $tkModel->updatePassword($userId, $matKhauMoi);
+                $taiKhoan = $tkModel->findById($userId);
+                $success  = 'Đổi mật khẩu thành công!';
+            }
+        }
+
+        $this->render('student/ho-so', [
+            'pageTitle'  => 'Hồ sơ cá nhân — Sử Việt',
+            'tai_khoan'  => $taiKhoan,
+            'errors'     => $errors,
+            'success'    => $success,
+            'isHomePage' => false,
+        ]);
+    }
+
+    /**
+     * Hiển thị chi tiết bài học, video bài giảng và trạng thái mở khóa đề trắc nghiệm.
+     */
+    public function xemBaiHoc(int $id): void {
+        Auth::requireLogin();
+        $user    = Auth::getCurrentUser();
+        $userId  = (int)$user['id'];
+        $bhModel = new BaiHoc();
+        $baiHoc  = $bhModel->getById($id);
+
+        if (!$baiHoc) {
+            http_response_code(404);
+            $this->render('student/bai-hoc', [
+                'pageTitle'  => 'Không tìm thấy bài học — Sử Việt',
+                'bai_hoc'    => null,
+                'videos'     => [],
+                'de_thi'     => [],
+                'watched_video_ids' => [],
+                'da_mo_khoa' => false,
+                'isHomePage' => false,
+            ]);
+            return;
+        }
+
+        $videos   = $bhModel->getVideos($id, true);
+        $deThi    = $bhModel->getDeTracNghiem($id);
+        $lxvModel = new LuotXemVideo();
+
+        $watchedIds = $lxvModel->getWatchedVideoIds($userId, $id);
+        $daMoKhoa   = $lxvModel->daXemVideoTrongBai($userId, $id);
+
+        $this->render('student/bai-hoc', [
+            'pageTitle'         => e($baiHoc['TieuDe']) . ' — Sử Việt',
+            'bai_hoc'           => $baiHoc,
+            'videos'            => $videos,
+            'de_thi'            => $deThi,
+            'watched_video_ids' => $watchedIds,
+            'da_mo_khoa'        => $daMoKhoa,
+            'just_watched'      => isset($_GET['watched']),
+            'need_video'        => isset($_GET['need_video']),
+            'isHomePage'        => false,
+        ]);
+    }
+
+    /**
+     * Ghi nhận học viên đã xem video bài giảng để mở khóa làm bài kiểm tra.
+     */
+    public function xacNhanVideo(): void {
+        Auth::requireLogin();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect('/hoc-vien');
+            return;
+        }
+
+        $user      = Auth::getCurrentUser();
+        $userId    = (int)$user['id'];
+        $maVideo   = (int)($_POST['ma_video'] ?? 0);
+        $maBaiHoc  = (int)($_POST['ma_bai_hoc'] ?? 0);
+
+        $lxvModel = new LuotXemVideo();
+        $video    = $lxvModel->findVideoById($maVideo);
+
+        if (!$video || (int)$video['MaBaiHoc'] !== $maBaiHoc) {
+            $this->redirect('/hoc-vien');
+            return;
+        }
+
+        $lxvModel->ghiNhanXem($userId, $maVideo);
+        $this->redirect('/hoc-vien/bai-hoc/' . $maBaiHoc . '?watched=1#bai-tap');
+    }
+
+    /**
+     * Mở giao diện phòng thi: kiểm tra điều kiện xem video, khôi phục lượt đang làm dở hoặc sinh đề mới.
+     */
+    public function phongThi(int $maDe): void {
+        Auth::requireLogin();
+        $user      = Auth::getCurrentUser();
+        $userId    = (int)$user['id'];
+        $deModel   = new DeTracNghiem();
+        $luotModel = new LuotLamBai();
+
+        $de = $deModel->getById($maDe);
+        if (!$de) {
+            $this->render('student/phong-thi', [
+                'pageTitle'  => 'Không tìm thấy đề thi — Sử Việt',
+                'exam_error' => 'Đề trắc nghiệm bạn chọn không tồn tại.',
+                'isHomePage' => false,
+            ]);
+            return;
+        }
+
+        // Chặn mở phòng thi trực tiếp bằng URL nếu bài học có video mà học viên chưa xem
+        if (!empty($de['MaBaiHoc'])) {
+            $lxvModel = new LuotXemVideo();
+            if (!$lxvModel->daXemVideoTrongBai($userId, (int)$de['MaBaiHoc'])) {
+                $this->redirect('/hoc-vien/bai-hoc/' . (int)$de['MaBaiHoc'] . '?need_video=1');
+                return;
+            }
+        }
+
+        // Giữ lại lượt đang làm dở trong Session để tránh F5 bị sinh lại đề và reset thời gian
+        $maLuotLam = (int)($_SESSION['exam_active_by_de'][$maDe] ?? 0);
+        $attempt   = $maLuotLam ? ($_SESSION['exam_attempts'][$maLuotLam] ?? null) : null;
+
+        $canResume = false;
+        if ($attempt && (int)$attempt['ma_tai_khoan'] === $userId && time() < (int)$attempt['het_han']) {
+            $luotDb = $luotModel->getById($maLuotLam);
+            if ($luotDb && $luotDb['ThoiGianNopBai'] === null) {
+                $canResume = true;
+            }
+        }
+
+        if (!$canResume) {
+            if ($attempt && (int)$attempt['ma_tai_khoan'] === $userId && time() >= (int)$attempt['het_han']) {
+                $luotDb = $luotModel->getById($maLuotLam);
+                if ($luotDb && $luotDb['ThoiGianNopBai'] === null) {
+                    $this->chotVaChamDiem($maLuotLam, false);
+                }
+            }
+
+            $service = new ExamService();
+            $data    = $service->sinhDe($maDe);
+            if (!empty($data['error'])) {
+                $this->render('student/phong-thi', [
+                    'pageTitle'  => 'Chưa thể mở đề thi — Sử Việt',
+                    'de'         => $de,
+                    'exam_error' => $data['error'],
+                    'isHomePage' => false,
+                ]);
+                return;
+            }
+
+            $maLuotLam = $luotModel->batDauLam($userId, $maDe);
+            $limitSec  = max(1, (int)($de['ThoiGianGioiHan'] ?? 15)) * 60;
+            $now       = time();
+
+            $attempt = [
+                'ma_luot_lam'        => $maLuotLam,
+                'ma_tai_khoan'       => $userId,
+                'ma_de'              => $maDe,
+                'cau_hoi_ids'        => array_map(fn($c) => (int)$c['MaCauHoi'], $data['cau_hoi']),
+                'tra_loi'            => [],
+                'bat_dau'            => $now,
+                'het_han'            => $now + $limitSec,
+                'thoi_gian_gioi_han' => $limitSec,
+            ];
+
+            $_SESSION['exam_attempts'][$maLuotLam] = $attempt;
+            $_SESSION['exam_active_by_de'][$maDe]  = $maLuotLam;
+        }
+
+        $soGiayConLai = max(1, (int)$attempt['het_han'] - time());
+        $bxh = !empty($de['HienThiBXH'])
+            ? $luotModel->getBangXepHang($maDe, min(10, max(1, (int)($de['SoViTriBXH'] ?? 5))))
+            : [];
+
+        $this->render('student/phong-thi', [
+            'pageTitle'       => 'Phòng thi — ' . e($de['TenDe']),
+            'de'              => $de,
+            'ma_luot_lam'     => $maLuotLam,
+            'tong_cau'        => count($attempt['cau_hoi_ids']),
+            'so_giay_con_lai' => $soGiayConLai,
+            'gio_het_han'     => date('H:i:s', (int)$attempt['het_han']),
+            'bxh'             => $bxh,
+            'isHomePage'      => false,
+        ]);
+    }
+
+    /**
+     * Hiển thị từng câu hỏi bên trong <iframe> để không làm reset đồng hồ đếm ngược ở trang cha.
+     */
+    public function cauHoiIframe(): void {
+        Auth::requireLogin();
+        $user      = Auth::getCurrentUser();
+        $userId    = (int)$user['id'];
+        $maLuotLam = (int)($_GET['luot'] ?? 0);
+        $cauIndex  = max(1, (int)($_GET['cau'] ?? 1));
+
+        $attempt = $_SESSION['exam_attempts'][$maLuotLam] ?? null;
+        if (!$attempt || (int)$attempt['ma_tai_khoan'] !== $userId) {
+            $this->render('student/phong-thi-cau-hoi', [
+                'expired'     => true,
+                'ma_luot_lam' => $maLuotLam,
+                'message'     => 'Phiên làm bài này đã kết thúc hoặc đã được nộp.',
+            ]);
+            return;
+        }
+
+        if (time() >= (int)$attempt['het_han']) {
+            $this->render('student/phong-thi-cau-hoi', [
+                'expired'     => true,
+                'ma_luot_lam' => $maLuotLam,
+                'message'     => 'Đã hết thời gian làm bài! Vui lòng bấm xem kết quả.',
+            ]);
+            return;
+        }
+
+        $deModel   = new DeTracNghiem();
+        $questions = $deModel->getCauHoiByIds($attempt['cau_hoi_ids']);
+        $total     = count($questions);
+
+        if ($total === 0) {
+            $this->render('student/phong-thi-cau-hoi', [
+                'expired'     => true,
+                'ma_luot_lam' => $maLuotLam,
+                'message'     => 'Không tải được danh sách câu hỏi.',
+            ]);
+            return;
+        }
+
+        if ($cauIndex > $total) {
+            $cauIndex = $total;
+        }
+
+        $currentQuestion = $questions[$cauIndex - 1];
+        unset($currentQuestion['DapAnDung'], $currentQuestion['GiaiThich']);
+
+        $this->render('student/phong-thi-cau-hoi', [
+            'expired'     => false,
+            'ma_luot_lam' => $maLuotLam,
+            'cau_so'      => $cauIndex,
+            'tong_cau'    => $total,
+            'cau_hoi'     => $currentQuestion,
+            'cau_hoi_ids' => $attempt['cau_hoi_ids'],
+            'tra_loi'     => $attempt['tra_loi'],
+            'just_saved'  => isset($_GET['saved']),
+        ]);
+    }
+
+    /**
+     * Lưu đáp án 1 chạm vào Session và tự động chuyển sang câu hỏi kế tiếp trong <iframe>.
+     */
+    public function luuCauHoiIframe(): void {
+        Auth::requireLogin();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect('/hoc-vien');
+            return;
+        }
+
+        $user       = Auth::getCurrentUser();
+        $userId     = (int)$user['id'];
+        $maLuotLam  = (int)($_POST['ma_luot_lam'] ?? 0);
+        $cauHienTai = max(1, (int)($_POST['cau_hien_tai'] ?? 1));
+        $maCauHoi   = (int)($_POST['ma_cau_hoi'] ?? 0);
+        $dapAn      = strtoupper(trim((string)($_POST['dap_an'] ?? '')));
+
+        $attempt = $_SESSION['exam_attempts'][$maLuotLam] ?? null;
+        if (!$attempt || (int)$attempt['ma_tai_khoan'] !== $userId) {
+            $this->redirect('/hoc-vien/cau-hoi?luot=' . $maLuotLam);
+            return;
+        }
+
+        if (time() >= (int)$attempt['het_han']) {
+            $this->redirect('/hoc-vien/cau-hoi?luot=' . $maLuotLam);
+            return;
+        }
+
+        if ($maCauHoi > 0 && in_array($maCauHoi, $attempt['cau_hoi_ids'], true) && in_array($dapAn, ['A', 'B', 'C', 'D'], true)) {
+            $_SESSION['exam_attempts'][$maLuotLam]['tra_loi'][$maCauHoi] = $dapAn;
+        }
+
+        $total   = count($attempt['cau_hoi_ids']);
+        $nextCau = ($cauHienTai < $total) ? ($cauHienTai + 1) : $total;
+
+        $this->redirect('/hoc-vien/cau-hoi?luot=' . $maLuotLam . '&cau=' . $nextCau . '&saved=1');
+    }
+
+    /**
+     * Xử lý nộp bài thủ công khi học viên bấm nút hoàn thành.
+     */
+    public function nopBai(): void {
+        Auth::requireLogin();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect('/hoc-vien');
+            return;
+        }
+        $maLuotLam = (int)($_POST['ma_luot_lam'] ?? 0);
+        if ($maLuotLam <= 0 && !empty($_SESSION['exam_attempts'])) {
+            $keys = array_keys($_SESSION['exam_attempts']);
+            $maLuotLam = (int)end($keys);
+        }
+        $this->chotVaChamDiem($maLuotLam, true);
+    }
+
+    /**
+     * Tự động nộp bài khi hết thời gian làm bài (được gọi qua meta refresh).
+     */
+    public function tuDongNop(): void {
+        Auth::requireLogin();
+        $maLuotLam = (int)($_GET['luot'] ?? 0);
+        $this->chotVaChamDiem($maLuotLam, true);
+    }
+
+    /**
+     * Chốt điểm lượt làm bài, chống chấm trùng nếu đã nộp và xóa phiên thi tạm.
+     */
+    private function chotVaChamDiem(int $maLuotLam, bool $redirectToResult): void {
+        $user   = Auth::getCurrentUser();
+        $userId = (int)$user['id'];
+
+        if ($maLuotLam <= 0) {
+            if ($redirectToResult) {
+                $this->redirect('/hoc-vien');
+            }
+            return;
+        }
+
+        $luotModel = new LuotLamBai();
+        $luot      = $luotModel->getById($maLuotLam);
+        if (!$luot || ((int)$luot['MaTaiKhoan'] !== $userId && !Auth::isAdmin())) {
+            if ($redirectToResult) {
+                $this->redirect('/hoc-vien');
+            }
+            return;
+        }
+
+        if ($luot['ThoiGianNopBai'] !== null) {
+            unset($_SESSION['exam_attempts'][$maLuotLam]);
+            unset($_SESSION['exam_active_by_de'][(int)$luot['MaDe']]);
+            if ($redirectToResult) {
+                $this->redirect('/hoc-vien/ket-qua?luot=' . $maLuotLam);
+            }
+            return;
+        }
+
+        $attempt = $_SESSION['exam_attempts'][$maLuotLam] ?? null;
+        $maDe    = (int)$luot['MaDe'];
+
+        if ($attempt) {
+            $cauHoiIds   = $attempt['cau_hoi_ids'];
+            $traLoi      = $attempt['tra_loi'];
+            $batDau      = (int)$attempt['bat_dau'];
+            $maxGiay     = (int)$attempt['thoi_gian_gioi_han'];
+            $thoiGianLam = min($maxGiay, max(1, time() - $batDau));
+        } else {
+            $deModel     = new DeTracNghiem();
+            $allQ        = $deModel->getCauHoi($maDe);
+            $cauHoiIds   = array_map(fn($c) => (int)$c['MaCauHoi'], $allQ);
+            $traLoi      = $_POST['tra_loi'] ?? [];
+            $maxGiay     = max(1, (int)($luot['ThoiGianGioiHan'] ?? 15)) * 60;
+            $thoiGianLam = min($maxGiay, max(1, time() - strtotime((string)$luot['ThoiGianBatDau'])));
+        }
+
+        $service = new ExamService();
+        $diem    = $service->chamDiem($maLuotLam, $cauHoiIds, $traLoi, $maDe);
+        $luotModel->nopBai($maLuotLam, $diem, $thoiGianLam);
+
+        unset($_SESSION['exam_attempts'][$maLuotLam]);
+        unset($_SESSION['exam_active_by_de'][$maDe]);
+
+        if ($redirectToResult) {
+            $this->redirect('/hoc-vien/ket-qua?luot=' . $maLuotLam);
+        }
+    }
+
+    /**
+     * Hiển thị điểm số và chi tiết từng câu đúng/sai/bỏ trống sau khi nộp bài.
+     */
+    public function ketQua(): void {
+        Auth::requireLogin();
+        $user      = Auth::getCurrentUser();
+        $userId    = (int)$user['id'];
+        $maLuotLam = (int)($_GET['luot'] ?? 0);
+
+        if (!$maLuotLam) {
+            $this->redirect('/hoc-vien');
+            return;
+        }
+
+        $luotModel = new LuotLamBai();
+        $luot      = $luotModel->getById($maLuotLam);
+
+        // Chặn xem trộm kết quả của học viên khác qua tham số URL
+        if (!$luot || ((int)$luot['MaTaiKhoan'] !== $userId && !Auth::isAdmin())) {
+            $this->redirect('/hoc-vien');
+            return;
+        }
+
+        $chiTiet   = $luotModel->getChiTietTraLoi($maLuotLam);
+        $soDung    = 0;
+        $soSai     = 0;
+        $soBoTrong = 0;
+
+        foreach ($chiTiet as $item) {
+            if (!empty($item['LaCauDung'])) {
+                $soDung++;
+            } elseif ($item['DapAnChon'] === null || $item['DapAnChon'] === '') {
+                $soBoTrong++;
+            } else {
+                $soSai++;
+            }
+        }
+
+        $bxh = !empty($luot['HienThiBXH'])
+            ? $luotModel->getBangXepHang((int)$luot['MaDe'], min(100, max(1, (int)($luot['SoViTriBXH'] ?? 10))))
+            : [];
+
+        $this->render('student/ket-qua', [
+            'pageTitle'  => 'Kết quả bài thi — Sử Việt',
+            'luot'       => $luot,
+            'chi_tiet'   => $chiTiet,
+            'so_dung'    => $soDung,
+            'so_sai'     => $soSai,
+            'so_bo_trong'=> $soBoTrong,
+            'bxh'        => $bxh,
+            'isHomePage' => false,
+        ]);
+    }
+
+    /**
+     * Lọc và hiển thị các câu làm sai hoặc bỏ trống để học viên ôn tập lại.
+     */
+    public function onCauSai(int $maLuotLam): void {
+        Auth::requireLogin();
+        $user      = Auth::getCurrentUser();
+        $userId    = (int)$user['id'];
+        $luotModel = new LuotLamBai();
+        $luot      = $luotModel->getById($maLuotLam);
+
+        if (!$luot || ((int)$luot['MaTaiKhoan'] !== $userId && !Auth::isAdmin())) {
+            $this->redirect('/hoc-vien');
+            return;
+        }
+
+        $cauSai = $luotModel->getCauSaiByLuot($maLuotLam);
+
+        $this->render('student/on-cau-sai', [
+            'pageTitle'  => 'Ôn lại câu làm sai — Sử Việt',
+            'luot'       => $luot,
+            'cau_sai'    => $cauSai,
+            'isHomePage' => false,
+        ]);
+    }
+
+    /**
+     * Hiển thị bảng xếp hạng thành tích tốt nhất theo từng đề thi.
+     */
+    public function bangXepHang(): void {
+        Auth::requireLogin();
+        $user         = Auth::getCurrentUser();
+        $deModel      = new DeTracNghiem();
+        $luotModel    = new LuotLamBai();
+
+        $deList       = $deModel->getAllForBXH();
+        $selectedDeId = (int)($_GET['de'] ?? 0);
+        $selectedDe   = null;
+
+        foreach ($deList as $d) {
+            if ((int)$d['MaDe'] === $selectedDeId) {
+                $selectedDe = $d;
+                break;
+            }
+        }
+        if (!$selectedDe && !empty($deList)) {
+            $selectedDe   = $deList[0];
+            $selectedDeId = (int)$selectedDe['MaDe'];
+        }
+
+        $bxh = [];
+        if ($selectedDe) {
+            $limit = min(100, max(1, (int)($selectedDe['SoViTriBXH'] ?? 10)));
+            $bxh   = $luotModel->getBangXepHang($selectedDeId, $limit);
+        }
+
+        $this->render('student/bang-xep-hang', [
+            'pageTitle'      => 'Bảng xếp hạng — Sử Việt',
+            'user'           => $user,
+            'de_list'        => $deList,
+            'selected_de'    => $selectedDe,
+            'selected_de_id' => $selectedDeId,
+            'bxh'            => $bxh,
+            'isHomePage'     => false,
+        ]);
+    }
+}

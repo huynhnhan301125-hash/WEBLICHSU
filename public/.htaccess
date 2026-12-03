@@ -1,0 +1,9 @@
+Options -Indexes
+RewriteEngine On
+
+# Nếu request đến file/thư mục thực sự tồn tại thì serve trực tiếp
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Còn lại chuyển hết về index.php
+RewriteRule ^(.*)$ index.php [QSA,L]
