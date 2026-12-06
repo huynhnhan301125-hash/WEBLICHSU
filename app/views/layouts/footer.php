@@ -17,7 +17,7 @@ $currentUser = $currentUser ?? Auth::getCurrentUser();
                     <p class="footer-tagline">"Dân ta phải biết sử ta, cho tường gốc tích nước nhà Việt Nam."</p>
                 </div>
                 <a href="mailto:suviet@gmail.com" class="footer-email-pill">
-                    ✉️ suviet@gmail.com
+                    suviet@gmail.com
                 </a>
             </div>
 
@@ -35,7 +35,7 @@ $currentUser = $currentUser ?? Auth::getCurrentUser();
 
             <!-- Hàng 3: Bản quyền | Điều hướng tài khoản -->
             <div class="footer-row footer-row-3">
-                <div class="footer-copyright">© <?= date('Y') ?> Sử Việt. Xây dựng trên nền tảng PHP MVC &amp; MySQL (Đồ án chuyên ngành).</div>
+                <div class="footer-copyright">© <?= date('Y') ?> Sử Việt. Nền tảng học Lịch sử &amp; luyện thi trắc nghiệm trực tuyến.</div>
                 <div class="footer-auth-links">
                     <?php if ($currentUser): ?>
                         <a href="<?= BASE_URL ?>/hoc-vien">Bảng học tập</a>

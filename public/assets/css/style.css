@@ -69,6 +69,7 @@ a {
 }
 .header-inner {
     height: 72px;
+    max-width: 1400px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -80,6 +81,7 @@ a {
     gap: 10px;
     font-weight: 800;
     font-size: 1.15rem;
+    white-space: nowrap;
     color: var(--text-primary);
 }
 .logo-icon {
@@ -104,12 +106,13 @@ a {
     border-radius: 999px;
 }
 .pill-link {
-    padding: 7px 16px;
+    padding: 7px 14px;
     border-radius: 999px;
     font-size: 0.9rem;
     font-weight: 600;
     color: var(--text-secondary);
     transition: all 0.2s ease;
+    white-space: nowrap;
 }
 .pill-link:hover,
 .pill-link.active {
@@ -119,7 +122,24 @@ a {
 .header-actions {
     display: flex;
     align-items: center;
+    white-space: nowrap;
+    flex-shrink: 0;
     gap: 10px;
+}
+.header-profile-btn {
+    background: var(--primary-blue-soft);
+    border-color: rgba(37, 99, 235, 0.25);
+    color: var(--primary-blue);
+    border-radius: 999px;
+}
+.header-profile-btn:hover {
+    background: #DBEAFE;
+    border-color: var(--primary-blue);
+    transform: translateY(-1px);
+}
+.header-logout-btn:hover {
+    border-color: #94A3B8;
+    background: var(--bg-subtle);
 }
 
 /* BUTTONS */
@@ -703,13 +723,18 @@ a {
 .review-card.review-blank   { border-left-color: #F59E0B; }
 
 /* 10. RESPONSIVE MOBILE & TABLET */
-@media (max-width: 900px) {
-    .hero-grid, .feature-grid-2, .exam-body-grid { grid-template-columns: 1fr; }
-    .stats-grid, .topics-grid-3 { grid-template-columns: repeat(2, 1fr); }
-    .cta-banner { flex-direction: column; text-align: center; padding: 32px 24px; }
+.home-class-card {
+    display: flex;
+    flex-direction: column;
 }
-@media (max-width: 768px) {
-    .header-inner { height: auto; padding: 10px 0; flex-wrap: wrap; }
+
+.home-class-cta {
+    margin-top: auto;
+    width: 100%;
+    text-align: center;
+}
+@media (max-width: 1100px) {
+    .header-inner { height: auto; padding: 10px 20px; flex-wrap: wrap; }
     .pill-nav {
         order: 3;
         width: 100%;
@@ -719,7 +744,13 @@ a {
     .pill-link { white-space: nowrap; padding: 6px 12px; font-size: 0.85rem; }
     .exam-topbar { flex-wrap: wrap; gap: 12px; }
 }
+@media (max-width: 900px) {
+    .hero-grid, .feature-grid-2, .exam-body-grid { grid-template-columns: 1fr; }
+    .stats-grid, .topics-grid-3 { grid-template-columns: repeat(2, 1fr); }
+    .cta-banner { flex-direction: column; text-align: center; padding: 32px 24px; }
+}
 @media (max-width: 600px) {
     .stats-grid, .topics-grid-3 { grid-template-columns: 1fr; }
     .mascot-frame { width: 260px; height: 260px; }
+    .header-profile-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
 }

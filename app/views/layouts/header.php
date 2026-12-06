@@ -53,11 +53,11 @@ $currentUser = Auth::getCurrentUser();
             <div class="header-actions">
                 <?php if ($currentUser): ?>
                     <a href="<?= BASE_URL ?>/hoc-vien/ho-so"
-                       title="Xem hồ sơ cá nhân"
-                       style="font-size:0.9rem;font-weight:600;color:var(--text-secondary);">
-                        Chào, <?= e($currentUser['ho_ten']) ?>
+                       class="btn btn-outline-sm header-profile-btn"
+                       title="Xem hồ sơ cá nhân">
+                        <span class="header-profile-name"><?= e($currentUser['ho_ten']) ?></span>
                     </a>
-                    <a href="<?= BASE_URL ?>/dang-xuat" class="btn btn-outline-sm">Đăng xuất</a>
+                    <a href="<?= BASE_URL ?>/dang-xuat" class="btn btn-outline-sm header-logout-btn">Đăng xuất</a>
                 <?php else: ?>
                     <a href="<?= BASE_URL ?>/dang-nhap" class="btn btn-outline-sm">Đăng nhập</a>
                     <a href="<?= BASE_URL ?>/dang-ky" class="btn btn-gradient-sm">Đăng ký</a>
