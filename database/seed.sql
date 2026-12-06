@@ -16,22 +16,35 @@ INSERT INTO `tai_khoan` (`MaTaiKhoan`, `TenDangNhap`, `MatKhau`, `HoTen`, `Email
 ON DUPLICATE KEY UPDATE `HoTen` = VALUES(`HoTen`);
 
 -- 2. LỘ TRÌNH HỌC TẬP TỔNG THỂ
-INSERT INTO `lo_trinh` (`MaLoTrinh`, `TenLoTrinh`, `MoTa`, `ThuTu`) VALUES
-(1, 'Lộ trình 1: Thời kỳ Dựng nước và Đấu tranh giành Độc lập (Từ nguồn gốc đến TK X)', 'Hệ thống hóa thời đại Hùng Vương, An Dương Vương, 1000 năm Bắc thuộc và bước ngoặt Chiến thắng Bạch Đằng năm 938.', 1),
-(2, 'Lộ trình 2: Kỷ nguyên Độc lập Tự chủ và Kháng chiến chống ngoại xâm (TK X – TK XVIII)', 'Trải qua các triều đại Ngô, Đinh, Tiền Lê, Lý, Trần, Hậu Lê với các chiến công kháng chiến chống Tống, Mông - Nguyên, Minh và Thanh.', 2),
-(3, 'Lộ trình 3: Lịch sử Việt Nam Cận – Hiện đại (1858 đến 1975)', 'Từ phong trào chống thực dân Pháp, Cách mạng Tháng Tám năm 1945 đến hai cuộc kháng chiến chống Pháp và chống Mỹ thống nhất đất nước.', 3)
-ON DUPLICATE KEY UPDATE `TenLoTrinh` = VALUES(`TenLoTrinh`);
+INSERT INTO `lo_trinh` (`MaLoTrinh`, `TenLoTrinh`, `MoTa`, `KhoiLop`, `ThuTu`) VALUES
+(1, 'Lộ trình 1: Thời kỳ Dựng nước và Đấu tranh giành Độc lập (Từ nguồn gốc đến TK X)', 'Hệ thống hóa thời đại Hùng Vương, An Dương Vương, 1000 năm Bắc thuộc và bước ngoặt Chiến thắng Bạch Đằng năm 938.', '10', 1),
+(2, 'Lộ trình 2: Kỷ nguyên Độc lập Tự chủ và Kháng chiến chống ngoại xâm (TK X – TK XVIII)', 'Trải qua các triều đại Ngô, Đinh, Tiền Lê, Lý, Trần, Hậu Lê với các chiến công kháng chiến chống Tống, Mông - Nguyên, Minh và Thanh.', '10', 2),
+(4, 'Lộ trình 3: Lịch sử Việt Nam Cận đại và Phong trào chống Pháp (1858 – 1930)', 'Từ cuộc kháng chiến chống thực dân Pháp xâm lược, phong trào Cần Vương đến các khuynh hướng cứu nước đầu thế kỷ XX.', '11', 3),
+(3, 'Lộ trình 4: Lịch sử Việt Nam Hiện đại (1945 – 1975)', 'Từ Cách mạng Tháng Tám năm 1945 đến hai cuộc kháng chiến chống thực dân Pháp và đế quốc Mỹ thống nhất đất nước.', '12', 4),
+(5, 'Lộ trình 5: Tổng ôn chuyên đề Lịch sử Việt Nam (Ôn thi THPT & ĐGNL)', 'Hệ thống hóa các mốc sự kiện trọng tâm xuyên suốt các thời kỳ, rèn kỹ năng đọc hiểu sử liệu và luyện đề thi thử.', 'on-thi', 5)
+ON DUPLICATE KEY UPDATE
+    `TenLoTrinh` = VALUES(`TenLoTrinh`),
+    `MoTa`       = VALUES(`MoTa`),
+    `KhoiLop`    = VALUES(`KhoiLop`),
+    `ThuTu`      = VALUES(`ThuTu`);
 
 -- 3. BÀI HỌC LÝ THUYẾT
-INSERT INTO `bai_hoc` (`MaBaiHoc`, `TieuDe`, `MoTa`, `ThuTu`) VALUES
-(1, 'Nhà nước Văn Lang – Âu Lạc và Nền văn hóa Đông Sơn', 'Tìm hiểu sự hình thành nhà nước đầu tiên của dân tộc, đời sống văn hóa cư dân Lạc Việt và ý nghĩa của trống đồng Đông Sơn.', 1),
-(2, 'Chiến thắng Bạch Đằng năm 938 – Khẳng định chủ quyền non sông', 'Nghệ thuật quân sự cắm cọc gỗ trên sông Bạch Đằng của Ngô Quyền, chấm dứt hoàn toàn hơn 1.000 năm Bắc thuộc.', 2),
-(3, 'Chiếu dời đô 1010 và Ba lần đại thắng quân Mông – Nguyên', 'Vua Lý Thái Tổ định đô Thăng Long mở ra kỷ nguyên hưng thịnh; Hào khí Đông A thời Trần ba lần đánh tan đế chế Nguyên Mông hùng mạnh.', 3),
-(4, 'Khởi nghĩa Lam Sơn (1418–1427) và Vương triều Lê Sơ', 'Cuộc kháng chiến 10 năm ròng rã do Lê Lợi và Nguyễn Trãi lãnh đạo; tư tưởng nhân nghĩa và Bình Ngô đại cáo.', 4),
-(5, 'Cách mạng Tháng Tám năm 1945 và Bản Tuyên ngôn Độc lập', 'Thời cơ ngàn năm có một, cuộc Tổng khởi nghĩa tháng Tám và ngày 2/9/1945 khai sinh ra nước Việt Nam Dân chủ Cộng hòa.', 5),
-(6, 'Chiến dịch Điện Biên Phủ 1954 – Lừng lẫy năm châu, chấn động địa cầu', 'Đỉnh cao của cuộc kháng chiến chống Pháp; nghệ thuật chuyển phương châm đánh từ "đánh nhanh thắng nhanh" sang "đánh chắc tiến chắc".', 6),
-(7, 'Đại thắng Mùa xuân năm 1975 và Thống nhất đất nước', 'Chiến dịch Tây Nguyên, Chiến dịch Huế - Đà Nẵng và Chiến dịch Hồ Chí Minh lịch sử, non sông thu về một mối.', 7)
-ON DUPLICATE KEY UPDATE `TieuDe` = VALUES(`TieuDe`);
+INSERT INTO `bai_hoc` (`MaBaiHoc`, `TieuDe`, `MoTa`, `KhoiLop`, `ThuTu`) VALUES
+(1, 'Nhà nước Văn Lang – Âu Lạc và Nền văn hóa Đông Sơn', 'Tìm hiểu sự hình thành nhà nước đầu tiên của dân tộc, đời sống văn hóa cư dân Lạc Việt và ý nghĩa của trống đồng Đông Sơn.', '10', 1),
+(2, 'Chiến thắng Bạch Đằng năm 938 – Khẳng định chủ quyền non sông', 'Nghệ thuật quân sự cắm cọc gỗ trên sông Bạch Đằng của Ngô Quyền, chấm dứt hoàn toàn hơn 1.000 năm Bắc thuộc.', '10', 2),
+(3, 'Chiếu dời đô 1010 và Ba lần đại thắng quân Mông – Nguyên', 'Vua Lý Thái Tổ định đô Thăng Long mở ra kỷ nguyên hưng thịnh; Hào khí Đông A thời Trần ba lần đánh tan đế chế Nguyên Mông hùng mạnh.', '10', 3),
+(4, 'Khởi nghĩa Lam Sơn (1418–1427) và Vương triều Lê Sơ', 'Cuộc kháng chiến 10 năm ròng rã do Lê Lợi và Nguyễn Trãi lãnh đạo; tư tưởng nhân nghĩa và Bình Ngô đại cáo.', '10', 4),
+(8, 'Phong trào Cần Vương (1885–1896) và Khởi nghĩa Yên Thế', 'Chiếu Cần Vương của vua Hàm Nghi, các cuộc khởi nghĩa tiêu biểu cuối thế kỷ XIX và tinh thần chiến đấu bền bỉ của nghĩa quân Yên Thế.', '11', 5),
+(9, 'Phong trào yêu nước đầu TK XX và Nguyễn Ái Quốc tìm đường cứu nước', 'Khuynh hướng cứu nước của Phan Bội Châu, Phan Châu Trinh và hành trình ra đi tìm đường cứu nước từ năm 1911 đến 1930.', '11', 6),
+(5, 'Cách mạng Tháng Tám năm 1945 và Bản Tuyên ngôn Độc lập', 'Thời cơ ngàn năm có một, cuộc Tổng khởi nghĩa tháng Tám và ngày 2/9/1945 khai sinh ra nước Việt Nam Dân chủ Cộng hòa.', '12', 7),
+(6, 'Chiến dịch Điện Biên Phủ 1954 – Lừng lẫy năm châu, chấn động địa cầu', 'Đỉnh cao của cuộc kháng chiến chống Pháp; nghệ thuật chuyển phương châm đánh từ "đánh nhanh thắng nhanh" sang "đánh chắc tiến chắc".', '12', 8),
+(7, 'Đại thắng Mùa xuân năm 1975 và Thống nhất đất nước', 'Chiến dịch Tây Nguyên, Chiến dịch Huế - Đà Nẵng và Chiến dịch Hồ Chí Minh lịch sử, non sông thu về một mối.', '12', 9),
+(10, 'Tổng hợp mốc sự kiện trọng tâm ôn thi THPT & ĐGNL', 'Hệ thống bảng niên biểu và các bước ngoặt lịch sử quan trọng giúp ôn tập nhanh trước kỳ thi.', 'on-thi', 10)
+ON DUPLICATE KEY UPDATE
+    `TieuDe`  = VALUES(`TieuDe`),
+    `MoTa`    = VALUES(`MoTa`),
+    `KhoiLop` = VALUES(`KhoiLop`),
+    `ThuTu`   = VALUES(`ThuTu`);
 
 -- 4. BẢNG NỐI LỘ TRÌNH – BÀI HỌC (lo_trinh_bai_hoc)
 INSERT INTO `lo_trinh_bai_hoc` (`MaLoTrinh`, `MaBaiHoc`, `ThuTu`) VALUES
@@ -39,9 +52,12 @@ INSERT INTO `lo_trinh_bai_hoc` (`MaLoTrinh`, `MaBaiHoc`, `ThuTu`) VALUES
 (1, 2, 2),
 (2, 3, 1),
 (2, 4, 2),
+(4, 8, 1),
+(4, 9, 2),
 (3, 5, 1),
 (3, 6, 2),
-(3, 7, 3)
+(3, 7, 3),
+(5, 10, 1)
 ON DUPLICATE KEY UPDATE `ThuTu` = VALUES(`ThuTu`);
 
 -- 5. VIDEO BÀI GIẢNG (video_bai_giang)
@@ -50,14 +66,18 @@ INSERT INTO `video_bai_giang` (`MaVideo`, `MaBaiHoc`, `TieuDe`, `LoaiNguon`, `Du
 (2, 2, 'Diễn biến trận chiến Bạch Đằng Giang 938 — Ngô Quyền', 'youtube', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 1),
 (3, 3, 'Chiếu Dời Đô 1010 & Hào khí Đông A ba lần thắng Mông Cổ', 'youtube', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 1),
 (4, 5, 'Phim tài liệu: Toàn cảnh Cách mạng Tháng Tám năm 1945', 'youtube', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 1),
-(5, 6, '56 ngày đêm Chiến dịch Điện Biên Phủ 1954', 'youtube', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 1)
+(5, 6, '56 ngày đêm Chiến dịch Điện Biên Phủ 1954', 'youtube', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 1),
+(6, 8, 'Phong trào Cần Vương và 30 năm Khởi nghĩa Yên Thế', 'youtube', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 1),
+(7, 9, 'Hành trình tìm đường cứu nước của Nguyễn Ái Quốc (1911–1930)', 'youtube', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 1),
+(8, 10, 'Tổng ôn các mốc lịch sử trọng tâm thi THPT Quốc gia', 'youtube', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 1)
 ON DUPLICATE KEY UPDATE `TieuDe` = VALUES(`TieuDe`);
 
 -- 6. ĐỀ TRẮC NGHIỆM (de_trac_nghiem)
 INSERT INTO `de_trac_nghiem` (`MaDe`, `TenDe`, `LoaiDe`, `MaBaiHoc`, `SoCauHoi`, `ThoiGianGioiHan`, `DiemDat`, `HienThiBXH`, `SoViTriBXH`) VALUES
 (1, 'Đề kiểm tra trắc nghiệm: Thời kỳ Dựng nước và Bạch Đằng 938', 'TracNghiem', 2, 5, 10, 5.0, 1, 10),
 (2, 'Đề trắc nghiệm: Kỷ nguyên Lý - Trần & Kháng chiến Mông Nguyên', 'TracNghiem', 3, 5, 10, 5.0, 1, 10),
-(3, 'Đề thi thử THPT: Cách mạng Tháng Tám & Kháng chiến 1945–1975', 'ThiThu', 5, 5, 15, 6.0, 1, 10)
+(3, 'Đề thi thử THPT: Cách mạng Tháng Tám & Kháng chiến 1945–1975', 'ThiThu', 5, 5, 15, 6.0, 1, 10),
+(4, 'Đề trắc nghiệm: Phong trào yêu nước chống Pháp (1858–1930)', 'TracNghiem', 9, 5, 10, 5.0, 1, 10)
 ON DUPLICATE KEY UPDATE `TenDe` = VALUES(`TenDe`);
 
 -- 7. CÂU HỎI TRẮC NGHIỆM (cau_hoi)
@@ -130,7 +150,42 @@ INSERT INTO `cau_hoi` (`MaCauHoi`, `MaDe`, `NoiDung`, `DapAnA`, `DapAnB`, `DapAn
  'Chiến dịch Biên giới thu - đông 1950',
  'Chiến dịch Hòa Bình 1951',
  'Chiến dịch Điện Biên Phủ 1954',
- 'D', 'Chiến thắng Điện Biên Phủ (7/5/1954) đập tan nỗ lực quân sự cao nhất của Pháp và Mỹ tại Đông Dương.', 'De')
+ 'D', 'Chiến thắng Điện Biên Phủ (7/5/1954) đập tan nỗ lực quân sự cao nhất của Pháp và Mỹ tại Đông Dương.', 'De'),
+
+(11, 4, 'Ai là vị vua gắn liền với Chiếu Cần Vương năm 1885, mở đầu phong trào Cần Vương chống thực dân Pháp?',
+ 'Vua Hàm Nghi',
+ 'Vua Tự Đức',
+ 'Vua Duy Tân',
+ 'Vua Thành Thái',
+ 'A', 'Ngày 13/7/1885, Tôn Thất Thuyết nhân danh vua Hàm Nghi ra Chiếu Cần Vương kêu gọi văn thân, sĩ phu và nhân dân giúp vua cứu nước.', 'De'),
+
+(12, 4, 'Cuộc khởi nghĩa nào tiêu biểu cho phong trào đấu tranh vũ trang chống Pháp của nông dân, kéo dài gần 30 năm (1884–1913)?',
+ 'Khởi nghĩa Ba Đình',
+ 'Khởi nghĩa Bãi Sậy',
+ 'Khởi nghĩa Hương Khê',
+ 'Khởi nghĩa Yên Thế',
+ 'D', 'Khởi nghĩa Yên Thế (Bắc Giang) do Đề Nắm và Hoàng Hoa Thám (Đề Thám) lãnh đạo kéo dài bền bỉ từ 1884 đến 1913.', 'De'),
+
+(13, 4, 'Đầu thế kỷ XX, Phan Bội Châu khởi xướng phong trào nào nhằm đưa thanh niên Việt Nam sang Nhật Bản học tập?',
+ 'Phong trào Duy Tân',
+ 'Phong trào Đông Du',
+ 'Đông Kinh Nghĩa Thục',
+ 'Phong trào chống thuế ở Trung Kỳ',
+ 'B', 'Từ năm 1905 đến 1908, Hội Duy Tân do Phan Bội Châu lãnh đạo đã tổ chức phong trào Đông Du đưa thanh niên sang Nhật học tập.', 'De'),
+
+(14, 4, 'Ngày 05/06/1911, từ Bến cảng Nhà Rồng (Sài Gòn), người thanh niên Nguyễn Tất Thành ra đi tìm đường cứu nước trên con tàu nào?',
+ 'Tàu Amiral Latouche-Tréville',
+ 'Tàu Bình Chuẩn',
+ 'Tàu La Pérouse',
+ 'Tàu Édouard Vaillant',
+ 'A', 'Nguyễn Tất Thành lấy tên Văn Ba, làm phụ bếp trên tàu buôn Amiral Latouche-Tréville của Pháp rời bến Nhà Rồng ngày 05/06/1911.', 'TrungBinh'),
+
+(15, 4, 'Sự kiện nào năm 1920 đánh dấu bước ngoặt Nguyễn Ái Quốc từ chủ nghĩa yêu nước đến với chủ nghĩa Mác – Lênin?',
+ 'Gửi Bản yêu sách của nhân dân An Nam tới Hội nghị Vécxai',
+ 'Thành lập Hội Việt Nam Cách mạng Thanh niên',
+ 'Đọc Sơ thảo Luận cương về vấn đề dân tộc và thuộc địa của Lênin',
+ 'Chủ trì Hội nghị thành lập Đảng Cộng sản Việt Nam',
+ 'C', 'Tháng 7/1920, khi đọc bản Sơ thảo lần thứ nhất Luận cương của Lênin, Nguyễn Ái Quốc đã tìm thấy con đường cứu nước đúng đắn cho dân tộc.', 'TrungBinh')
 ON DUPLICATE KEY UPDATE `NoiDung` = VALUES(`NoiDung`);
 
 -- 8. LƯỢT LÀM BÀI MẪU & BẢNG XẾP HẠNG
