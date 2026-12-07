@@ -13,72 +13,72 @@ require_once APP_ROOT . '/services/ExamService.php';
 class StudentController extends Controller {
 
     /**
-     * Hiển thị Bảng học tập: lọc theo lớp/lộ trình, tìm kiếm bài học, thống kê tiến độ và lịch sử thi.
+     * Hiển thị Bảng học tập: thống kê tiến độ và nhúng iframe nội dung để lọc/tìm kiếm không reload toàn trang.
      */
     public function dashboard(): void {
         Auth::requireLogin();
-        $user         = Auth::getCurrentUser();
-        $userId       = (int)$user['id'];
-        $loTrinhModel = new LoTrinh();
-        $bhModel      = new BaiHoc();
-        $deModel      = new DeTracNghiem();
-        $luotModel    = new LuotLamBai();
+        $user   = Auth::getCurrentUser();
+        $userId = (int)$user['id'];
 
         $lop = trim($_GET['lop'] ?? 'all');
         if (!in_array($lop, ['all', '10', '11', '12', 'on-thi'], true)) {
             $lop = 'all';
         }
         $filterLop = ($lop !== 'all') ? $lop : null;
-
         $loTrinhId = (int)($_GET['lotrinh'] ?? 0);
         $keyword   = trim($_GET['q'] ?? '');
         $tab       = trim($_GET['tab'] ?? '');
         if ($tab === '') {
-            if ($keyword !== '') {
-                $tab = 'tat-ca';
-            } elseif ($lop === 'on-thi') {
-                $tab = 'de-thi';
-            } else {
-                $tab = 'lo-trinh';
-            }
+            $tab = ($keyword !== '') ? 'tat-ca' : (($lop === 'on-thi') ? 'de-thi' : 'lo-trinh');
         }
         if (!in_array($tab, ['lo-trinh', 'tat-ca', 'de-thi', 'lich-su'], true)) {
             $tab = 'lo-trinh';
         }
 
-        $selectedLoTrinh = null;
-        if ($loTrinhId > 0) {
-            $selectedLoTrinh = $loTrinhModel->getById($loTrinhId);
-            $danhSachLoTrinh = $selectedLoTrinh ? [$selectedLoTrinh] : [];
-        } else {
-            $danhSachLoTrinh = $loTrinhModel->getAll($filterLop);
+        $luotModel = new LuotLamBai();
+        if (empty($_GET['partial'])) {
+            $frameParams = array_filter([
+                'partial' => '1',
+                'lop'     => $lop,
+                'tab'     => $tab,
+                'lotrinh' => $loTrinhId > 0 ? $loTrinhId : null,
+                'q'       => $keyword !== '' ? $keyword : null,
+            ], fn($v) => $v !== null);
+
+            $this->render('student/dashboard', [
+                'pageTitle'  => 'Bảng học tập — Sử Việt',
+                'user'       => $user,
+                'thong_ke'   => $luotModel->getThongKeHocTap($userId),
+                'iframe_src' => BASE_URL . '/hoc-vien?' . http_build_query($frameParams),
+                'isHomePage' => false,
+            ]);
+            return;
         }
+
+        $loTrinhModel = new LoTrinh();
+        $bhModel      = new BaiHoc();
+        $deModel      = new DeTracNghiem();
+
+        $selectedLoTrinh = $loTrinhId > 0 ? $loTrinhModel->getById($loTrinhId) : null;
+        $danhSachLoTrinh = $loTrinhId > 0
+            ? ($selectedLoTrinh ? [$selectedLoTrinh] : [])
+            : $loTrinhModel->getAll($filterLop);
 
         foreach ($danhSachLoTrinh as &$lt) {
             $lt['danh_sach_bai'] = $loTrinhModel->getBaiHocByLoTrinh((int)$lt['MaLoTrinh'], $keyword);
         }
         unset($lt);
 
-        $tatCaBaiHoc  = $bhModel->getAll($filterLop, $keyword);
-        $danhSachDe   = $deModel->getAll($filterLop);
-        $lichSu       = $luotModel->getLichSu($userId, 30);
-        $thongKe      = $luotModel->getThongKeHocTap($userId);
-        $completedIds = $luotModel->getCompletedBaiHocIds($userId);
-
-        $this->render('student/dashboard', [
-            'pageTitle'         => 'Bảng học tập — Sử Việt',
-            'user'              => $user,
+        $this->render('student/dashboard-noi-dung', [
             'lop'               => $lop,
             'tab'               => $tab,
             'keyword'           => $keyword,
             'selected_lo_trinh' => $selectedLoTrinh,
             'lo_trinh'          => $danhSachLoTrinh,
-            'tat_ca_bai'        => $tatCaBaiHoc,
-            'danh_sach_de'      => $danhSachDe,
-            'lich_su'           => $lichSu,
-            'thong_ke'          => $thongKe,
-            'completed_ids'     => $completedIds,
-            'isHomePage'        => false,
+            'tat_ca_bai'        => $bhModel->getAll($filterLop, $keyword),
+            'danh_sach_de'      => $deModel->getAll($filterLop),
+            'lich_su'           => $luotModel->getLichSu($userId, 30),
+            'completed_ids'     => $luotModel->getCompletedBaiHocIds($userId),
         ]);
     }
 
@@ -169,46 +169,61 @@ class StudentController extends Controller {
     }
 
     /**
-     * Hiển thị chi tiết bài học, video bài giảng và trạng thái mở khóa đề trắc nghiệm.
+     * Hiển thị chi tiết bài học (hoặc riêng khung xác nhận video & bài tập khi ?partial=exam).
      */
     public function xemBaiHoc(int $id): void {
         Auth::requireLogin();
         $user    = Auth::getCurrentUser();
         $userId  = (int)$user['id'];
+        $partial = $_GET['partial'] ?? '';
         $bhModel = new BaiHoc();
         $baiHoc  = $bhModel->getById($id);
 
         if (!$baiHoc) {
             http_response_code(404);
-            $this->render('student/bai-hoc', [
+            $this->render($partial === 'exam' ? 'student/bai-hoc-bai-tap' : 'student/bai-hoc', [
                 'pageTitle'  => 'Không tìm thấy bài học — Sử Việt',
                 'bai_hoc'    => null,
                 'videos'     => [],
                 'de_thi'     => [],
-                'watched_video_ids' => [],
-                'da_mo_khoa' => false,
                 'isHomePage' => false,
             ]);
             return;
         }
 
-        $videos   = $bhModel->getVideos($id, true);
-        $deThi    = $bhModel->getDeTracNghiem($id);
-        $lxvModel = new LuotXemVideo();
+        $videos = $bhModel->getVideos($id, true);
+        $deThi  = $bhModel->getDeTracNghiem($id);
 
-        $watchedIds = $lxvModel->getWatchedVideoIds($userId, $id);
-        $daMoKhoa   = $lxvModel->daXemVideoTrongBai($userId, $id);
+        if ($partial === 'exam') {
+            $lxvModel = new LuotXemVideo();
+            $this->render('student/bai-hoc-bai-tap', [
+                'bai_hoc'           => $baiHoc,
+                'videos'            => $videos,
+                'de_thi'            => $deThi,
+                'watched_video_ids' => $lxvModel->getWatchedVideoIds($userId, $id),
+                'da_mo_khoa'        => $lxvModel->daXemVideoTrongBai($userId, $id),
+                'just_watched'      => isset($_GET['watched']),
+                'need_video'        => isset($_GET['need_video']),
+            ]);
+            return;
+        }
+
+        $examFlags = [];
+        if (isset($_GET['watched'])) {
+            $examFlags['watched'] = '1';
+        }
+        if (isset($_GET['need_video'])) {
+            $examFlags['need_video'] = '1';
+        }
+        $examQs = $examFlags ? ('&' . http_build_query($examFlags)) : '';
 
         $this->render('student/bai-hoc', [
-            'pageTitle'         => e($baiHoc['TieuDe']) . ' — Sử Việt',
-            'bai_hoc'           => $baiHoc,
-            'videos'            => $videos,
-            'de_thi'            => $deThi,
-            'watched_video_ids' => $watchedIds,
-            'da_mo_khoa'        => $daMoKhoa,
-            'just_watched'      => isset($_GET['watched']),
-            'need_video'        => isset($_GET['need_video']),
-            'isHomePage'        => false,
+            'pageTitle'       => e($baiHoc['TieuDe']) . ' — Sử Việt',
+            'bai_hoc'         => $baiHoc,
+            'videos'          => $videos,
+            'de_thi'          => $deThi,
+            'exam_iframe_src' => BASE_URL . '/hoc-vien/bai-hoc/' . $id . '?partial=exam' . $examQs,
+            'isHomePage'      => false,
         ]);
     }
 
@@ -226,17 +241,20 @@ class StudentController extends Controller {
         $userId    = (int)$user['id'];
         $maVideo   = (int)($_POST['ma_video'] ?? 0);
         $maBaiHoc  = (int)($_POST['ma_bai_hoc'] ?? 0);
+        $isPartial = !empty($_POST['partial']);
 
         $lxvModel = new LuotXemVideo();
         $video    = $lxvModel->findVideoById($maVideo);
 
         if (!$video || (int)$video['MaBaiHoc'] !== $maBaiHoc) {
-            $this->redirect('/hoc-vien');
+            $this->redirect($isPartial ? '/hoc-vien/bai-hoc/' . $maBaiHoc . '?partial=exam' : '/hoc-vien');
             return;
         }
 
         $lxvModel->ghiNhanXem($userId, $maVideo);
-        $this->redirect('/hoc-vien/bai-hoc/' . $maBaiHoc . '?watched=1#bai-tap');
+        $this->redirect($isPartial
+            ? '/hoc-vien/bai-hoc/' . $maBaiHoc . '?partial=exam&watched=1'
+            : '/hoc-vien/bai-hoc/' . $maBaiHoc . '?watched=1#bai-tap');
     }
 
     /**
@@ -603,17 +621,25 @@ class StudentController extends Controller {
     }
 
     /**
-     * Hiển thị bảng xếp hạng thành tích tốt nhất theo từng đề thi.
+     * Hiển thị bảng xếp hạng thành tích theo đề thi (vỏ trang hoặc nội dung iframe khi ?partial=1).
      */
     public function bangXepHang(): void {
         Auth::requireLogin();
-        $user         = Auth::getCurrentUser();
-        $deModel      = new DeTracNghiem();
-        $luotModel    = new LuotLamBai();
-
-        $deList       = $deModel->getAllForBXH();
         $selectedDeId = (int)($_GET['de'] ?? 0);
-        $selectedDe   = null;
+
+        if (empty($_GET['partial'])) {
+            $this->render('student/bang-xep-hang', [
+                'pageTitle'  => 'Bảng xếp hạng — Sử Việt',
+                'iframe_src' => BASE_URL . '/hoc-vien/bang-xep-hang?partial=1' . ($selectedDeId > 0 ? '&de=' . $selectedDeId : ''),
+                'isHomePage' => false,
+            ]);
+            return;
+        }
+
+        $deModel    = new DeTracNghiem();
+        $luotModel  = new LuotLamBai();
+        $deList     = $deModel->getAllForBXH();
+        $selectedDe = null;
 
         foreach ($deList as $d) {
             if ((int)$d['MaDe'] === $selectedDeId) {
@@ -626,20 +652,16 @@ class StudentController extends Controller {
             $selectedDeId = (int)$selectedDe['MaDe'];
         }
 
-        $bxh = [];
-        if ($selectedDe) {
-            $limit = min(100, max(1, (int)($selectedDe['SoViTriBXH'] ?? 10)));
-            $bxh   = $luotModel->getBangXepHang($selectedDeId, $limit);
-        }
+        $bxh = $selectedDe
+            ? $luotModel->getBangXepHang($selectedDeId, min(100, max(1, (int)($selectedDe['SoViTriBXH'] ?? 10))))
+            : [];
 
-        $this->render('student/bang-xep-hang', [
-            'pageTitle'      => 'Bảng xếp hạng — Sử Việt',
-            'user'           => $user,
+        $this->render('student/bang-xep-hang-noi-dung', [
+            'user'           => Auth::getCurrentUser(),
             'de_list'        => $deList,
             'selected_de'    => $selectedDe,
             'selected_de_id' => $selectedDeId,
             'bxh'            => $bxh,
-            'isHomePage'     => false,
         ]);
     }
 }

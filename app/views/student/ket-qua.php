@@ -60,6 +60,20 @@
                     <h2 class="section-title">Chi tiết bài làm &amp; Giải thích</h2>
                 </div>
 
+                <!-- Bộ lọc câu hỏi thuần CSS không tải lại trang -->
+                <input type="radio" name="review_filter" id="rf-all" class="rf-radio" checked>
+                <input type="radio" name="review_filter" id="rf-correct" class="rf-radio">
+                <input type="radio" name="review_filter" id="rf-wrong" class="rf-radio">
+                <input type="radio" name="review_filter" id="rf-blank" class="rf-radio">
+
+                <div class="tabs-nav result-review-filters" role="group" aria-label="Lọc câu hỏi theo kết quả">
+                    <label for="rf-all" class="tab-link rf-label-all">Tất cả (<?= count($chi_tiet) ?>)</label>
+                    <label for="rf-correct" class="tab-link rf-label-correct">Đúng (<?= (int)$so_dung ?>)</label>
+                    <label for="rf-wrong" class="tab-link rf-label-wrong">Sai (<?= (int)$so_sai ?>)</label>
+                    <label for="rf-blank" class="tab-link rf-label-blank">Bỏ trống (<?= (int)$so_bo_trong ?>)</label>
+                </div>
+
+                <div class="result-review-list">
                 <?php foreach ($chi_tiet as $idx => $ct): ?>
                     <?php
                     $isCorrect = !empty($ct['LaCauDung']);
@@ -112,6 +126,7 @@
                         <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
+                </div>
             </section>
         <?php endif; ?>
 

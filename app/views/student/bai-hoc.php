@@ -15,19 +15,6 @@
                 <a href="<?= BASE_URL ?>/hoc-vien" class="btn btn-primary-lg lesson-not-found-cta">Quay về Bảng học tập</a>
             </div>
         <?php else: ?>
-
-            <?php if (!empty($just_watched)): ?>
-                <div class="alert alert-success lesson-watched-alert">
-                    Đã ghi nhận bạn xem video bài giảng! Phần <strong>Bài tập trắc nghiệm củng cố</strong> bên dưới đã được mở khóa.
-                </div>
-            <?php endif; ?>
-
-            <?php if (!empty($need_video)): ?>
-                <div class="alert alert-warning lesson-need-video-alert">
-                    Bạn cần xem video bài giảng và bấm nút <strong>"Xác nhận đã xem video bài giảng"</strong> trước khi vào làm bài trắc nghiệm!
-                </div>
-            <?php endif; ?>
-
             <div class="feature-card lesson-detail-card" style="padding:28px;margin-bottom:32px;">
                 <div class="lesson-detail-badges" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
                     <span class="badge-pill badge-purple lesson-detail-order">Bài học #<?= (int)$bai_hoc['ThuTu'] ?></span>
@@ -40,14 +27,9 @@
             </div>
 
             <!-- Video bài giảng (UC-HV-08 & UC-HV-09) -->
-            <section class="lesson-video-section" style="margin-bottom:40px;">
+            <section class="lesson-video-section" style="margin-bottom:28px;">
                 <div class="section-title-bar lesson-video-header" style="margin-bottom:16px;">
                     <h2 class="section-title">Video bài giảng trực quan</h2>
-                    <?php if (!empty($videos)): ?>
-                        <span class="badge-pill lesson-video-unlock-status <?= $da_mo_khoa ? 'badge-green' : 'badge-amber' ?>">
-                            <?= $da_mo_khoa ? 'Đã xem video' : 'Chưa xác nhận xem' ?>
-                        </span>
-                    <?php endif; ?>
                 </div>
 
                 <?php if (empty($videos)): ?>
@@ -57,18 +39,12 @@
                 <?php else: ?>
                     <div class="lesson-video-list" style="display:flex;flex-direction:column;gap:24px;">
                         <?php foreach ($videos as $video): ?>
-                            <?php
-                            $daXemVideo = in_array((int)$video['MaVideo'], $watched_video_ids, true);
-                            $player     = resolveVideoPlayer($video);
-                            ?>
+                            <?php $player = resolveVideoPlayer($video); ?>
                             <div class="feature-card lesson-video-card" style="padding:24px;">
                                 <div class="lesson-video-card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
                                     <h3 class="lesson-video-title" style="font-size:1.15rem;font-weight:700;">
                                         <?= e($video['TieuDe']) ?>
                                     </h3>
-                                    <span class="badge-pill lesson-video-status <?= $daXemVideo ? 'badge-green' : 'badge-muted' ?>">
-                                        <?= $daXemVideo ? 'Đã xác nhận xem' : 'Chưa xem' ?>
-                                    </span>
                                 </div>
 
                                 <?php if (!empty($video['MoTa'])): ?>
@@ -93,74 +69,58 @@
                                         </iframe>
                                     </div>
                                 <?php endif; ?>
-
-                                <form method="post" action="<?= BASE_URL ?>/hoc-vien/xac-nhan-video" class="lesson-video-confirm-form" style="margin-top:16px;">
-                                    <input type="hidden" name="ma_video" value="<?= (int)$video['MaVideo'] ?>">
-                                    <input type="hidden" name="ma_bai_hoc" value="<?= (int)$bai_hoc['MaBaiHoc'] ?>">
-                                    <?php if ($daXemVideo): ?>
-                                        <button type="submit" class="btn btn-outline-sm lesson-video-confirm-btn">
-                                            Đã xem video bài giảng (Bấm để cập nhật lại)
-                                        </button>
-                                    <?php else: ?>
-                                        <button type="submit" class="btn btn-primary-lg lesson-video-confirm-btn" style="padding:11px 22px;font-size:0.95rem;">
-                                            Xác nhận đã xem video bài giảng (Mở khóa bài tập)
-                                        </button>
-                                    <?php endif; ?>
-                                </form>
                             </div>
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
             </section>
 
-            <!-- Đề trắc nghiệm liên quan -->
-            <section id="bai-tap" class="lesson-exam-section">
-                <div class="section-title-bar lesson-exam-header" style="margin-bottom:16px;">
-                    <h2 class="section-title">Bài tập trắc nghiệm củng cố</h2>
-                </div>
-
-                <?php if (empty($de_thi)): ?>
-                    <div class="feature-card lesson-exam-empty" style="padding:24px;text-align:center;color:var(--text-muted);">
-                        Bài học này chưa có đề trắc nghiệm riêng. Bạn có thể luyện tập qua
-                        <a href="<?= BASE_URL ?>/hoc-vien?lop=on-thi&tab=de-thi" class="lesson-exam-bank-link" style="color:var(--primary-blue);font-weight:700;">Kho đề thi thử</a>.
+            <?php if (!empty($videos)): ?>
+                <!-- Chỉ bọc riêng phần nút xác nhận video & mở khóa bài tập trong iframe để bấm nút không load lại video và trang -->
+                <iframe src="<?= e($exam_iframe_src) ?>"
+                        name="lessonExamFrame"
+                        class="partial-iframe <?= empty($de_thi) ? 'lesson-exam-iframe-compact' : 'lesson-exam-iframe' ?>"
+                        scrolling="no"
+                        title="Xác nhận video và bài tập trắc nghiệm củng cố">
+                </iframe>
+            <?php else: ?>
+                <!-- Bài học không có video: hiển thị trực tiếp phần bài tập không cần iframe -->
+                <section id="bai-tap" class="lesson-exam-section">
+                    <div class="section-title-bar lesson-exam-header" style="margin-bottom:16px;">
+                        <h2 class="section-title">Bài tập trắc nghiệm củng cố</h2>
                     </div>
-                <?php else: ?>
-                    <?php if (!$da_mo_khoa): ?>
-                        <div class="alert alert-warning lesson-exam-locked-alert">
-                            Đề trắc nghiệm của bài học này đang tạm khóa. Hãy xem video ở trên và bấm <strong>"Xác nhận đã xem video bài giảng"</strong> để mở khóa làm bài.
+                    <?php if (empty($de_thi)): ?>
+                        <div class="feature-card lesson-exam-empty" style="padding:24px;text-align:center;color:var(--text-muted);">
+                            Bài học này chưa có đề trắc nghiệm riêng. Bạn có thể luyện tập qua
+                            <a href="<?= BASE_URL ?>/hoc-vien?lop=on-thi&amp;tab=de-thi" class="lesson-exam-bank-link" style="color:var(--primary-blue);font-weight:700;">Kho đề thi thử</a>.
+                        </div>
+                    <?php else: ?>
+                        <div class="feature-grid-2 lesson-exam-grid">
+                            <?php foreach ($de_thi as $de): ?>
+                                <?php $duCau = (int)($de['SoCauHienCo'] ?? 0) >= (int)($de['SoCauHoi'] ?? 1); ?>
+                                <div class="feature-card lesson-exam-card" style="padding:24px;">
+                                    <span class="badge-pill badge-blue lesson-exam-type" style="margin-bottom:10px;"><?= e($de['LoaiDe'] ?? 'Trắc nghiệm') ?></span>
+                                    <h3 class="lesson-exam-title" style="font-size:1.15rem;font-weight:700;margin-bottom:8px;"><?= e($de['TenDe']) ?></h3>
+                                    <div class="lesson-exam-meta" style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:16px;">
+                                        Thời gian: <?= (int)$de['ThoiGianGioiHan'] ?> phút
+                                        &nbsp;|&nbsp; <?= (int)$de['SoCauHoi'] ?> câu (hiện có <?= (int)($de['SoCauHienCo'] ?? 0) ?>)
+                                        &nbsp;|&nbsp; Điểm đạt: <?= e((string)$de['DiemDat']) ?>/10
+                                    </div>
+                                    <?php if (!$duCau): ?>
+                                        <span class="btn btn-outline-sm lesson-exam-insufficient-btn" style="width:100%;cursor:not-allowed;color:#DC2626;">
+                                            Kho câu hỏi chưa đủ (<?= (int)($de['SoCauHienCo'] ?? 0) ?>/<?= (int)$de['SoCauHoi'] ?>)
+                                        </span>
+                                    <?php else: ?>
+                                        <a href="<?= BASE_URL ?>/hoc-vien/phong-thi/<?= (int)$de['MaDe'] ?>" class="btn btn-primary-lg lesson-exam-start-btn" style="width:100%;">
+                                            Bắt đầu làm bài thi →
+                                        </a>
+                                    <?php endif; ?>
+                                </div>
+                            <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
-
-                    <div class="feature-grid-2 lesson-exam-grid">
-                        <?php foreach ($de_thi as $de): ?>
-                            <?php $duCau = (int)($de['SoCauHienCo'] ?? 0) >= (int)($de['SoCauHoi'] ?? 1); ?>
-                            <div class="feature-card lesson-exam-card" style="padding:24px;<?= !$da_mo_khoa ? 'opacity:0.75;' : '' ?>">
-                                <span class="badge-pill badge-blue lesson-exam-type" style="margin-bottom:10px;"><?= e($de['LoaiDe'] ?? 'Trắc nghiệm') ?></span>
-                                <h3 class="lesson-exam-title" style="font-size:1.15rem;font-weight:700;margin-bottom:8px;"><?= e($de['TenDe']) ?></h3>
-                                <div class="lesson-exam-meta" style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:16px;">
-                                    Thời gian: <?= (int)$de['ThoiGianGioiHan'] ?> phút
-                                    &nbsp;|&nbsp; <?= (int)$de['SoCauHoi'] ?> câu (hiện có <?= (int)($de['SoCauHienCo'] ?? 0) ?>)
-                                    &nbsp;|&nbsp; Điểm đạt: <?= e((string)$de['DiemDat']) ?>/10
-                                </div>
-
-                                <?php if (!$da_mo_khoa): ?>
-                                    <span class="btn btn-outline-sm lesson-exam-locked-btn" style="width:100%;cursor:not-allowed;color:var(--text-muted);">
-                                        Cần xác nhận đã xem video trước
-                                    </span>
-                                <?php elseif (!$duCau): ?>
-                                    <span class="btn btn-outline-sm lesson-exam-insufficient-btn" style="width:100%;cursor:not-allowed;color:#DC2626;">
-                                        Kho câu hỏi chưa đủ (<?= (int)($de['SoCauHienCo'] ?? 0) ?>/<?= (int)$de['SoCauHoi'] ?>)
-                                    </span>
-                                <?php else: ?>
-                                    <a href="<?= BASE_URL ?>/hoc-vien/phong-thi/<?= (int)$de['MaDe'] ?>" class="btn btn-primary-lg lesson-exam-start-btn" style="width:100%;">
-                                        Bắt đầu làm bài thi →
-                                    </a>
-                                <?php endif; ?>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-                <?php endif; ?>
-            </section>
+                </section>
+            <?php endif; ?>
         <?php endif; ?>
     </div>
 </main>
