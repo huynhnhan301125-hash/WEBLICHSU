@@ -543,6 +543,10 @@ a {
     background: var(--bg-subtle);
     border: 1px solid var(--border-color);
     transition: all 0.2s ease;
+    cursor: pointer;
+    user-select: none;
+    display: inline-flex;
+    align-items: center;
 }
 .tab-link:hover,
 .tab-link.active {
@@ -722,7 +726,64 @@ a {
 .review-card.review-wrong   { border-left-color: #EF4444; }
 .review-card.review-blank   { border-left-color: #F59E0B; }
 
-/* 10. RESPONSIVE MOBILE & TABLET */
+/* 10. TẢI CỤC BỘ BẰNG IFRAME & CHUYỂN TAB THUẦN CSS (KHÔNG JS) */
+.iframe-inner-body {
+    background: transparent;
+    padding: 4px 4px 20px;
+}
+.partial-iframe {
+    display: block;
+    width: 100%;
+    border: none;
+    background: transparent;
+}
+.dashboard-iframe         { height: 820px; min-height: 620px; }
+.lesson-exam-iframe       { height: 540px; min-height: 360px; overflow: hidden; }
+.lesson-exam-iframe-compact { height: 340px; min-height: 240px; overflow: hidden; }
+.leaderboard-iframe       { height: 720px; min-height: 520px; }
+.admin-iframe             { height: 680px; min-height: 520px; }
+
+/* Tab & Bộ lọc Radio thuần CSS */
+.dash-tabs-container { position: relative; }
+.dash-tab-radio, .rf-radio {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    pointer-events: none;
+}
+.dash-tab-panel { display: none; }
+
+#dash-tab-lo-trinh:checked ~ .tabs-nav .tab-label-lo-trinh,
+#dash-tab-tat-ca:checked ~ .tabs-nav .tab-label-tat-ca,
+#dash-tab-de-thi:checked ~ .tabs-nav .tab-label-de-thi,
+#dash-tab-lich-su:checked ~ .tabs-nav .tab-label-lich-su,
+#rf-all:checked ~ .result-review-filters .rf-label-all,
+#rf-correct:checked ~ .result-review-filters .rf-label-correct,
+#rf-wrong:checked ~ .result-review-filters .rf-label-wrong,
+#rf-blank:checked ~ .result-review-filters .rf-label-blank {
+    background: var(--primary-blue);
+    color: #FFFFFF;
+    border-color: var(--primary-blue);
+}
+#dash-tab-lo-trinh:checked ~ .dash-tab-panels .dash-panel-lo-trinh,
+#dash-tab-tat-ca:checked ~ .dash-tab-panels .dash-panel-tat-ca,
+#dash-tab-de-thi:checked ~ .dash-tab-panels .dash-panel-de-thi,
+#dash-tab-lich-su:checked ~ .dash-tab-panels .dash-panel-lich-su {
+    display: block;
+}
+#rf-correct:checked ~ .result-review-list .review-card:not(.review-correct),
+#rf-wrong:checked ~ .result-review-list .review-card:not(.review-wrong),
+#rf-blank:checked ~ .result-review-list .review-card:not(.review-blank) {
+    display: none;
+}
+
+.admin-nav-compact { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.admin-nav-card { transition: all 0.2s ease; }
+.admin-nav-card:hover { border-color: var(--primary-blue); transform: translateY(-2px); }
+
+/* 11. RESPONSIVE MOBILE & TABLET */
 .home-class-card {
     display: flex;
     flex-direction: column;
@@ -746,11 +807,11 @@ a {
 }
 @media (max-width: 900px) {
     .hero-grid, .feature-grid-2, .exam-body-grid { grid-template-columns: 1fr; }
-    .stats-grid, .topics-grid-3 { grid-template-columns: repeat(2, 1fr); }
+    .stats-grid, .topics-grid-3, .admin-nav-compact { grid-template-columns: repeat(2, 1fr); }
     .cta-banner { flex-direction: column; text-align: center; padding: 32px 24px; }
 }
 @media (max-width: 600px) {
-    .stats-grid, .topics-grid-3 { grid-template-columns: 1fr; }
+    .stats-grid, .topics-grid-3, .admin-nav-compact { grid-template-columns: 1fr; }
     .mascot-frame { width: 260px; height: 260px; }
     .header-profile-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
 }
