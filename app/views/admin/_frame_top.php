@@ -11,10 +11,16 @@ $headerClass    = $headerClass ?? 'admin-subpage-header';
 $titleClass     = $titleClass ?? 'admin-subpage-title';
 
 $adminTabs = [
-    'bai-hoc'      => ['label' => 'Quản lý Bài học & Video', 'url' => BASE_URL . '/admin/bai-hoc?partial=1'],
-    'de-thi'       => ['label' => 'Quản lý Đề trắc nghiệm',  'url' => BASE_URL . '/admin/de-thi?partial=1'],
-    'nhap-cau-hoi' => ['label' => 'Nhập câu hỏi từ file SQL', 'url' => BASE_URL . '/admin/nhap-cau-hoi?partial=1'],
+    'lo-trinh'     => ['label' => 'Lộ trình',                 'url' => BASE_URL . '/admin/lo-trinh?partial=1'],
+    'bai-hoc'      => ['label' => 'Bài học & Video',          'url' => BASE_URL . '/admin/bai-hoc?partial=1'],
+    'de-thi'       => ['label' => 'Đề trắc nghiệm',           'url' => BASE_URL . '/admin/de-thi?partial=1'],
+    'nhap-cau-hoi' => ['label' => 'Nhập câu hỏi SQL',         'url' => BASE_URL . '/admin/nhap-cau-hoi?partial=1'],
+    'tai-khoan'    => ['label' => 'Tài khoản & Phân quyền',   'url' => BASE_URL . '/admin/tai-khoan?partial=1'],
+    'nhom-hoc-tap' => ['label' => 'Nhóm học tập',             'url' => BASE_URL . '/admin/nhom-hoc-tap?partial=1'],
 ];
+// Hậu tố giữ chế độ iframe khi bấm link/gửi form trong các trang con quản trị
+$partialQuery = $isPartial ? '?partial=1' : '';
+$partialAmp   = $isPartial ? '&partial=1' : '';
 ?>
 <?php if ($isPartial): ?>
     <?php

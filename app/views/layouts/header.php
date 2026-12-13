@@ -41,8 +41,15 @@ $currentUser = Auth::getCurrentUser();
                 <?php if ($currentUser): ?>
                 <a href="<?= BASE_URL ?>/hoc-vien" class="pill-link">Học tập</a>
                 <a href="<?= BASE_URL ?>/hoc-vien/bang-xep-hang" class="pill-link">Bảng xếp hạng</a>
+                <?php if ($currentUser['vai_tro'] === 'hocvien'): ?>
+                <a href="<?= BASE_URL ?>/hoc-vien/tham-gia-nhom" class="pill-link">Tham gia nhóm</a>
+                <?php endif; ?>
                 <a href="<?= BASE_URL ?>/hoc-vien/ho-so" class="pill-link">Hồ sơ</a>
+                <?php if ($currentUser['vai_tro'] === 'giaovien'): ?>
+                <a href="<?= BASE_URL ?>/giao-vien" class="pill-link">Nhóm của tôi</a>
+                <?php endif; ?>
                 <?php if ($currentUser['vai_tro'] === 'admin'): ?>
+                <a href="<?= BASE_URL ?>/giao-vien" class="pill-link">Nhóm học tập</a>
                 <a href="<?= BASE_URL ?>/admin" class="pill-link">Quản trị</a>
                 <?php endif; ?>
                 <?php endif; ?>

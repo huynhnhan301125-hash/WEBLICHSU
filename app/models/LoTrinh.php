@@ -68,4 +68,76 @@ class LoTrinh {
         $stmt->execute($params);
         return $stmt->fetchAll();
     }
+
+    // ── Phần quản trị lộ trình (Admin) ──────────────────────────────────────
+
+    /** Tạo lộ trình mới, trả về mã lộ trình vừa tạo. */
+    public function create(string $tenLoTrinh, ?string $moTa, string $khoiLop, int $thuTu): int {
+        if (!$this->db) return 0;
+        if (!in_array($khoiLop, ['10', '11', '12', 'on-thi'], true)) $khoiLop = '10';
+        $stmt = $this->db->prepare(
+            "INSERT INTO lo_trinh (TenLoTrinh, MoTa, KhoiLop, ThuTu) VALUES (?, ?, ?, ?)"
+        );
+        $stmt->execute([$tenLoTrinh, $moTa, $khoiLop, $thuTu]);
+        return (int)$this->db->lastInsertId();
+    }
+
+    /** Cập nhật thông tin lộ trình. */
+    public function update(int $maLoTrinh, string $tenLoTrinh, ?string $moTa, string $khoiLop, int $thuTu): bool {
+        if (!$this->db) return false;
+        if (!in_array($khoiLop, ['10', '11', '12', 'on-thi'], true)) $khoiLop = '10';
+        $stmt = $this->db->prepare(
+            "UPDATE lo_trinh SET TenLoTrinh = ?, MoTa = ?, KhoiLop = ?, ThuTu = ? WHERE MaLoTrinh = ?"
+        );
+        return $stmt->execute([$tenLoTrinh, $moTa, $khoiLop, $thuTu, $maLoTrinh]);
+    }
+
+    /** Xóa lộ trình (các dòng gắn bài học tự xóa theo CASCADE). */
+    public function delete(int $maLoTrinh): bool {
+        if (!$this->db) return false;
+        $stmt = $this->db->prepare("DELETE FROM lo_trinh WHERE MaLoTrinh = ?");
+        return $stmt->execute([$maLoTrinh]);
+    }
+
+    /** Danh sách mã bài học đang gắn trong lộ trình, theo thứ tự hiển thị. */
+    public function getBaiHocIds(int $maLoTrinh): array {
+        if (!$this->db) return [];
+        $stmt = $this->db->prepare(
+            "SELECT MaBaiHoc FROM lo_trinh_bai_hoc WHERE MaLoTrinh = ? ORDER BY ThuTu ASC"
+        );
+        $stmt->execute([$maLoTrinh]);
+        return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    /** Gắn lại toàn bộ bài học cho lộ trình theo đúng thứ tự mảng truyền vào. */
+    public function setBaiHoc(int $maLoTrinh, array $maBaiHocList): bool {
+        if (!$this->db) return false;
+        $this->db->beginTransaction();
+        try {
+            $del = $this->db->prepare("DELETE FROM lo_trinh_bai_hoc WHERE MaLoTrinh = ?");
+            $del->execute([$maLoTrinh]);
+            $ins = $this->db->prepare(
+                "INSERT INTO lo_trinh_bai_hoc (MaLoTrinh, MaBaiHoc, ThuTu) VALUES (?, ?, ?)"
+            );
+            $thuTu = 1;
+            foreach ($maBaiHocList as $maBaiHoc) {
+                $maBaiHoc = (int)$maBaiHoc;
+                if ($maBaiHoc <= 0) continue;
+                $ins->execute([$maLoTrinh, $maBaiHoc, $thuTu++]);
+            }
+            $this->db->commit();
+            return true;
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            error_log($e->getMessage());
+            return false;
+        }
+    }
+
+    /** Đếm tổng số lộ trình (thẻ thống kê trang tổng quan). */
+    public function countAll(): int {
+        if (!$this->db) return 0;
+        return (int)$this->db->query("SELECT COUNT(*) FROM lo_trinh")->fetchColumn();
+    }
+
 }

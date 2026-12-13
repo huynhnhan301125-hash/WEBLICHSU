@@ -28,4 +28,43 @@ class CauHoi {
         $stmt->execute([$id]);
         return $stmt->fetch() ?: null;
     }
+
+    // ── Phần quản trị câu hỏi (Admin) ───────────────────────────────────────
+
+    /** Thêm một câu hỏi vào đề, trả về mã câu hỏi vừa tạo. */
+    public function create(array $d): int {
+        if (!$this->db) return 0;
+        $stmt = $this->db->prepare(
+            "INSERT INTO cau_hoi (MaDe, NoiDung, DapAnA, DapAnB, DapAnC, DapAnD, DapAnDung, GiaiThich, DoKho)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+        );
+        $stmt->execute([
+            $d['MaDe'], $d['NoiDung'], $d['DapAnA'], $d['DapAnB'], $d['DapAnC'],
+            $d['DapAnD'], $d['DapAnDung'], $d['GiaiThich'], $d['DoKho'],
+        ]);
+        return (int)$this->db->lastInsertId();
+    }
+
+    /** Cập nhật nội dung một câu hỏi. */
+    public function update(int $maCauHoi, array $d): bool {
+        if (!$this->db) return false;
+        $stmt = $this->db->prepare(
+            "UPDATE cau_hoi
+             SET NoiDung = ?, DapAnA = ?, DapAnB = ?, DapAnC = ?, DapAnD = ?,
+                 DapAnDung = ?, GiaiThich = ?, DoKho = ?
+             WHERE MaCauHoi = ?"
+        );
+        return $stmt->execute([
+            $d['NoiDung'], $d['DapAnA'], $d['DapAnB'], $d['DapAnC'], $d['DapAnD'],
+            $d['DapAnDung'], $d['GiaiThich'], $d['DoKho'], $maCauHoi,
+        ]);
+    }
+
+    /** Xóa một câu hỏi khỏi ngân hàng. */
+    public function delete(int $maCauHoi): bool {
+        if (!$this->db) return false;
+        $stmt = $this->db->prepare("DELETE FROM cau_hoi WHERE MaCauHoi = ?");
+        return $stmt->execute([$maCauHoi]);
+    }
+
 }

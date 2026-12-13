@@ -1,45 +1,64 @@
 <?php
-$pageClass    = 'admin-lessons-page';
-$headerClass  = 'admin-lessons-header';
-$titleClass   = 'admin-lessons-title';
-$sectionTitle = 'Danh sách Bài học & Video bài giảng';
+$sectionTitle = 'Quản lý Bài học & Video bài giảng';
 require APP_ROOT . '/views/admin/_frame_top.php';
+require APP_ROOT . '/views/admin/_flash.php';
 ?>
 
-<div class="feature-card admin-lessons-table-card" style="padding:0;overflow:hidden;">
+<div class="admin-toolbar">
+    <form method="get" action="<?= BASE_URL ?>/admin/bai-hoc" class="admin-filter-form">
+        <?php if (!empty($isPartial)): ?><input type="hidden" name="partial" value="1"><?php endif; ?>
+        <select name="khoi_lop" class="form-control" aria-label="Lọc theo khối lớp">
+            <option value="">Tất cả khối lớp</option>
+            <?php foreach (['10', '11', '12', 'on-thi'] as $kl): ?>
+            <option value="<?= e($kl) ?>" <?= ($khoi_lop ?? '') === $kl ? 'selected' : '' ?>><?= e(khoiLopLabel($kl)) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <input type="text" name="q" class="form-control" placeholder="Tìm theo tiêu đề, mô tả…" value="<?= e($keyword ?? '') ?>">
+        <button type="submit" class="btn btn-outline-sm">Lọc / Tìm</button>
+    </form>
+    <a href="<?= BASE_URL ?>/admin/bai-hoc/them<?= $partialQuery ?>" class="btn btn-gradient-sm">+ Thêm bài học</a>
+</div>
+
+<div class="feature-card" style="padding:0;overflow:hidden;">
     <div class="table-wrap">
-        <table class="admin-lessons-table" style="width:100%;border-collapse:collapse;">
+        <table class="admin-table">
             <thead>
-                <tr class="admin-lessons-thead-row" style="background:var(--bg-subtle);font-size:0.8rem;text-transform:uppercase;color:var(--text-muted);">
-                    <th class="admin-lessons-col-id" style="padding:12px 16px;text-align:left;width:70px;">ID</th>
-                    <th class="admin-lessons-col-title" style="padding:12px 16px;text-align:left;">Tiêu đề bài học</th>
-                    <th class="admin-lessons-col-desc" style="padding:12px 16px;text-align:left;">Tóm tắt nội dung</th>
-                    <th class="admin-lessons-col-order" style="padding:12px 16px;text-align:center;width:90px;">Thứ tự</th>
-                    <th class="admin-lessons-col-actions" style="padding:12px 16px;text-align:center;width:120px;">Hành động</th>
+                <tr>
+                    <th style="width:60px;">ID</th>
+                    <th>Tiêu đề bài học</th>
+                    <th>Khối lớp</th>
+                    <th class="admin-cell-center" style="width:90px;">Video</th>
+                    <th class="admin-cell-center" style="width:90px;">Đề thi</th>
+                    <th class="admin-cell-center" style="width:90px;">Thứ tự</th>
+                    <th style="width:260px;">Hành động</th>
                 </tr>
             </thead>
             <tbody>
                 <?php foreach ($bai_hoc as $bh): ?>
-                <tr class="admin-lessons-row" style="border-top:1px solid var(--border-color);">
-                    <td class="admin-lessons-id-cell" style="padding:12px 16px;color:var(--text-muted);">#<?= (int)$bh['MaBaiHoc'] ?></td>
-                    <td class="admin-lessons-title-cell" style="padding:12px 16px;font-weight:600;">
-                        <?= e($bh['TieuDe']) ?>
+                <tr>
+                    <td class="admin-cell-id">#<?= (int)$bh['MaBaiHoc'] ?></td>
+                    <td>
+                        <div class="admin-cell-title"><?= e($bh['TieuDe']) ?></div>
+                        <?php if (!empty($bh['MoTa'])): ?>
+                        <div class="admin-cell-sub"><?= e(mb_substr($bh['MoTa'], 0, 90)) ?><?= mb_strlen($bh['MoTa']) > 90 ? '…' : '' ?></div>
+                        <?php endif; ?>
                     </td>
-                    <td class="admin-lessons-desc-cell" style="padding:12px 16px;color:var(--text-secondary);font-size:0.9rem;">
-                        <?= e(mb_substr($bh['MoTa'] ?? '', 0, 90)) ?><?= mb_strlen($bh['MoTa'] ?? '') > 90 ? '…' : '' ?>
-                    </td>
-                    <td class="admin-lessons-order-cell" style="padding:12px 16px;text-align:center;"><?= (int)$bh['ThuTu'] ?></td>
-                    <td class="admin-lessons-actions-cell" style="padding:12px 16px;text-align:center;">
-                        <a href="<?= BASE_URL ?>/hoc-vien/bai-hoc/<?= (int)$bh['MaBaiHoc'] ?>" class="admin-lessons-preview-link" style="color:var(--primary-blue);font-weight:600;font-size:0.85rem;" target="_blank">
-                            Xem trước
-                        </a>
+                    <td><span class="badge-pill badge-blue"><?= e(khoiLopLabel($bh['KhoiLop'] ?? null)) ?></span></td>
+                    <td class="admin-cell-center"><?= (int)$bh['SoVideo'] ?></td>
+                    <td class="admin-cell-center"><?= (int)$bh['SoDeThi'] ?></td>
+                    <td class="admin-cell-center"><?= (int)$bh['ThuTu'] ?></td>
+                    <td>
+                        <div class="admin-actions">
+                            <a class="admin-action-link" href="<?= BASE_URL ?>/admin/bai-hoc/<?= (int)$bh['MaBaiHoc'] ?>/video<?= $partialQuery ?>">Video</a>
+                            <a class="admin-action-link" href="<?= BASE_URL ?>/admin/bai-hoc/<?= (int)$bh['MaBaiHoc'] ?>/sua<?= $partialQuery ?>">Sửa</a>
+                            <a class="admin-action-link" href="<?= BASE_URL ?>/hoc-vien/bai-hoc/<?= (int)$bh['MaBaiHoc'] ?>" target="_blank">Xem trước</a>
+                            <a class="admin-action-link admin-action-danger" href="<?= BASE_URL ?>/admin/bai-hoc/<?= (int)$bh['MaBaiHoc'] ?>/xoa<?= $partialQuery ?>">Xóa</a>
+                        </div>
                     </td>
                 </tr>
                 <?php endforeach; ?>
                 <?php if (empty($bai_hoc)): ?>
-                <tr class="admin-lessons-empty-row">
-                    <td colspan="5" class="admin-lessons-empty-cell" style="padding:24px;text-align:center;color:var(--text-muted);">Chưa có bài học nào trong hệ thống.</td>
-                </tr>
+                <tr><td colspan="7" class="admin-empty-cell">Chưa có bài học nào khớp điều kiện lọc.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>

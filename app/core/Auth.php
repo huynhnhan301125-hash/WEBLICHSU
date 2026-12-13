@@ -27,6 +27,23 @@ class Auth {
     }
 
     /**
+     * Kiểm tra người dùng hiện tại có vai trò Giáo viên hay không.
+     */
+    public static function isTeacher(): bool {
+        self::start();
+        return !empty($_SESSION['vai_tro']) && $_SESSION['vai_tro'] === 'giaovien';
+    }
+
+    /**
+     * Trang chính tương ứng với từng vai trò sau khi đăng nhập.
+     */
+    public static function homePath(): string {
+        if (self::isAdmin()) return '/admin';
+        if (self::isTeacher()) return '/giao-vien';
+        return '/hoc-vien';
+    }
+
+    /**
      * Bắt buộc đăng nhập và đối chiếu lại trạng thái tài khoản trong CSDL trước khi cho vào trang.
      */
     public static function requireLogin(): void {
@@ -58,7 +75,19 @@ class Auth {
      * Chặn người dùng không phải Admin truy cập các trang quản trị.
      */
     public static function requireAdmin(): void {
+        self::requireLogin();
         if (!self::isAdmin()) {
+            header('Location: ' . BASE_URL . '/');
+            exit;
+        }
+    }
+
+    /**
+     * Chặn người dùng không phải Giáo viên (Admin được vào thay để kiểm tra).
+     */
+    public static function requireTeacher(): void {
+        self::requireLogin();
+        if (!self::isTeacher() && !self::isAdmin()) {
             header('Location: ' . BASE_URL . '/');
             exit;
         }
