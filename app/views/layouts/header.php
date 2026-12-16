@@ -59,7 +59,7 @@ $currentUser = Auth::getCurrentUser();
             <!-- Header actions -->
             <div class="header-actions">
                 <?php if ($currentUser): ?>
-                    <?php if ($currentUser['vai_tro'] === 'admin'): ?>
+                    <?php if ($isHomePage && $currentUser['vai_tro'] === 'admin'): ?>
                     <a href="<?= BASE_URL ?>/admin" class="btn btn-outline-sm"
                        style="background:var(--primary-blue);border-color:var(--primary-blue);color:#fff;">Quản trị</a>
                     <?php endif; ?>
