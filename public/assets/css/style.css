@@ -925,4 +925,4 @@ a.admin-overview-box-link:hover { border-color:var(--primary-blue); box-shadow:v
 .teacher-group-card { position:relative; cursor:pointer; }
 .teacher-group-card:hover { border-color:var(--primary-blue); }
 .teacher-group-stretched::after { content:''; position:absolute; inset:0; }
-.teacher-group-card .admin-actions { position:relative; z-index:1; }
+.teacher-group-card .admin-action-btn:not(.teacher-group-stretched) { position:relative; z-index:2; }
