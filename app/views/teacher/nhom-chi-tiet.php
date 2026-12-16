@@ -2,12 +2,12 @@
 
 <main class="section-block teacher-group-detail-page">
     <div class="container">
+        <p style="margin-bottom:10px;"><a href="<?= BASE_URL ?>/giao-vien" class="admin-action-link">← Danh sách nhóm</a></p>
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:8px;">
             <h1 style="font-size:1.7rem;font-weight:800;"><?= e($nhom['TenNhom']) ?></h1>
             <div class="admin-actions">
-                <a class="admin-action-link" href="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$nhom['MaNhom'] ?>/chon-bai">Chọn bài cho nhóm</a>
-                <a class="admin-action-link" href="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$nhom['MaNhom'] ?>/sua">Sửa nhóm</a>
-                <a class="admin-action-link admin-action-danger" href="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$nhom['MaNhom'] ?>/xoa">Xóa nhóm</a>
+                <a class="admin-action-btn admin-action-sua" href="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$nhom['MaNhom'] ?>/sua">Sửa nhóm</a>
+                <a class="admin-action-btn admin-action-xoa" href="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$nhom['MaNhom'] ?>/xoa">Xóa nhóm</a>
             </div>
         </div>
         <p style="color:var(--text-secondary);margin-bottom:20px;">
@@ -22,7 +22,9 @@
             <div class="admin-account-avatar" style="font-size:1rem;">SV</div>
             <div style="flex:1;">
                 <div style="font-weight:800;font-size:1.25rem;letter-spacing:0.08em;">
-                    Mã tham gia: <?= e($nhom['MaThamGia']) ?>
+                    Mã tham gia: <span id="ma-tham-gia"><?= e($nhom['MaThamGia']) ?></span>
+                    <button type="button" id="nut-sao-chep-ma" class="admin-action-btn admin-action-thuong"
+                            style="margin-left:8px;vertical-align:middle;">Sao chép</button>
                     <?php if ($nhom['TrangThai'] === 'closed'): ?>
                     <span class="badge-pill badge-red" style="margin-left:8px;letter-spacing:0;">Đã đóng</span>
                     <?php else: ?>
@@ -35,10 +37,12 @@
                 </div>
             </div>
             <div class="admin-actions">
-                <form method="post" action="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$nhom['MaNhom'] ?>/tao-lai-ma">
+                <form method="post" action="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$nhom['MaNhom'] ?>/tao-lai-ma"
+                      onsubmit="return confirm('Tạo mã tham gia mới? Mã cũ <?= e($nhom['MaThamGia']) ?> sẽ không dùng được nữa.');">
                     <button type="submit" class="btn btn-outline-sm">Tạo lại mã</button>
                 </form>
-                <form method="post" action="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$nhom['MaNhom'] ?>/dong-mo">
+                <form method="post" action="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$nhom['MaNhom'] ?>/dong-mo"
+                      <?= $nhom['TrangThai'] !== 'closed' ? 'onsubmit="return confirm(\'Đóng nhóm ' . e(addslashes($nhom['TenNhom'])) . '? Học viên sẽ không tham gia bằng mã được nữa.\');"' : '' ?>>
                     <button type="submit" class="btn btn-outline-sm">
                         <?= $nhom['TrangThai'] === 'closed' ? 'Mở lại nhóm' : 'Đóng nhóm' ?>
                     </button>
@@ -80,13 +84,13 @@
             <?php else: ?>
             <form method="post" action="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$nhom['MaNhom'] ?>/them-truc-tiep"
                   class="admin-filter-form" style="margin-bottom:14px;">
-                <input type="text" name="dinh_danh" class="form-control" required
+                <input type="text" name="dinh_danh" class="form-control" style="min-width:460px;flex:1;" required
                        placeholder="Thêm trực tiếp: nhập đúng tên đăng nhập hoặc email học viên…">
                 <button type="submit" class="btn btn-gradient-sm">Thêm trực tiếp</button>
             </form>
             <form method="get" action="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$nhom['MaNhom'] ?>"
                   class="admin-filter-form" style="margin-bottom:<?= ($keyword ?? '') !== '' ? '16px' : '0' ?>;">
-                <input type="text" name="q" class="form-control"
+                <input type="text" name="q" class="form-control" style="min-width:460px;flex:1;"
                        placeholder="Hoặc tìm học viên theo họ tên, tên đăng nhập, email…"
                        value="<?= e($keyword ?? '') ?>">
                 <button type="submit" class="btn btn-outline-sm">Tìm học viên</button>
@@ -165,7 +169,8 @@
                             <td>
                                 <div class="admin-actions">
                                     <a class="admin-action-link" href="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$nhom['MaNhom'] ?>/hoc-vien/<?= (int)$tv['MaTaiKhoan'] ?>">Chi tiết</a>
-                                    <form method="post" action="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$nhom['MaNhom'] ?>/xoa-thanh-vien" class="admin-inline-form">
+                                    <form method="post" action="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$nhom['MaNhom'] ?>/xoa-thanh-vien" class="admin-inline-form"
+                                          onsubmit="return confirm('Loại học viên <?= e(addslashes($tv['HoTen'])) ?> khỏi nhóm?');">
                                         <input type="hidden" name="ma_tai_khoan" value="<?= (int)$tv['MaTaiKhoan'] ?>">
                                         <button type="submit" class="btn btn-outline-sm">Loại khỏi nhóm</button>
                                     </form>
@@ -185,4 +190,29 @@
     </div>
 </main>
 
+<script>
+// Nút Sao chép mã tham gia
+(function () {
+    var nut = document.getElementById('nut-sao-chep-ma');
+    if (!nut) return;
+    nut.addEventListener('click', function () {
+        var ma = document.getElementById('ma-tham-gia').textContent.trim();
+        function xong() {
+            nut.textContent = 'Đã sao chép';
+            setTimeout(function () { nut.textContent = 'Sao chép'; }, 1500);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(ma).then(xong);
+        } else {
+            var o = document.createElement('textarea');
+            o.value = ma;
+            document.body.appendChild(o);
+            o.select();
+            document.execCommand('copy');
+            document.body.removeChild(o);
+            xong();
+        }
+    });
+})();
+</script>
 <?php require_once APP_ROOT . '/views/layouts/footer.php'; ?>

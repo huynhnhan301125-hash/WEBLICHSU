@@ -915,3 +915,7 @@ a.admin-overview-box-link:hover { border-color:var(--primary-blue); box-shadow:v
 .admin-action-xoa-cach { margin-left:10px; }
 .admin-checkbox-list-2cot { grid-template-columns:1fr 1fr; }
 @media (max-width:760px) { .admin-checkbox-list-2cot { grid-template-columns:1fr; } }
+
+.admin-actions-wrap { flex-wrap:wrap; }
+.admin-action-chinh { background:var(--primary-blue); color:#fff; border-color:var(--primary-blue); }
+.admin-action-chinh:hover { background:var(--primary-blue-hover); }

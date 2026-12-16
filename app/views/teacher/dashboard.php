@@ -32,7 +32,7 @@
         <!-- Tìm nhóm -->
         <div class="admin-toolbar">
             <form method="get" action="<?= BASE_URL ?>/giao-vien" class="admin-filter-form">
-                <input type="text" name="q" class="form-control" placeholder="Tìm theo tên nhóm hoặc mã tham gia…" value="<?= e($keyword ?? '') ?>">
+                <input type="text" name="q" class="form-control" style="min-width:360px;flex:1;max-width:560px;" placeholder="Tìm theo tên nhóm hoặc mã tham gia…" value="<?= e($keyword ?? '') ?>">
                 <button type="submit" class="btn btn-outline-sm">Tìm</button>
             </form>
         </div>
@@ -69,11 +69,11 @@
                     <?php if (!empty($n['TenGiaoVien'])): ?><br>GV: <?= e($n['TenGiaoVien']) ?><?php endif; ?>
                     · Tạo ngày <?= e(date('d/m/Y', strtotime($n['NgayTao']))) ?>
                 </p>
-                <div class="admin-actions">
-                    <a class="admin-action-link" href="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$n['MaNhom'] ?>">Thành viên &amp; tiến độ</a>
-                    <a class="admin-action-link" href="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$n['MaNhom'] ?>/chon-bai">Chọn bài</a>
-                    <a class="admin-action-link" href="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$n['MaNhom'] ?>/sua">Sửa</a>
-                    <a class="admin-action-link admin-action-danger" href="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$n['MaNhom'] ?>/xoa">Xóa</a>
+                <div class="admin-actions admin-actions-wrap">
+                    <a class="admin-action-btn admin-action-chinh" href="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$n['MaNhom'] ?>">Thành viên &amp; tiến độ</a>
+                    <a class="admin-action-btn admin-action-thuong" href="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$n['MaNhom'] ?>/chon-bai">Chọn bài</a>
+                    <a class="admin-action-btn admin-action-thuong" href="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$n['MaNhom'] ?>/sua">Sửa</a>
+                    <a class="admin-action-btn admin-action-xoa admin-action-xoa-cach" href="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$n['MaNhom'] ?>/xoa">Xóa</a>
                 </div>
             </div>
             <?php endforeach; ?>
