@@ -31,6 +31,17 @@
                                value="<?= e($nhom['TenNhom'] ?? '') ?>"
                                placeholder="VD: Lớp 12A1 — Ôn thi THPT Lịch sử">
                     </div>
+                    <?php if (!empty($is_admin) && !$nhom): ?>
+                    <div class="form-group admin-form-full">
+                        <label class="form-label" for="ma_giao_vien">Giáo viên phụ trách</label>
+                        <select id="ma_giao_vien" name="ma_giao_vien" class="form-control">
+                            <option value="0">— Tôi (Quản trị viên) phụ trách —</option>
+                            <?php foreach ($ds_giao_vien as $gv): ?>
+                            <option value="<?= (int)$gv['MaTaiKhoan'] ?>"><?= e($gv['HoTen']) ?> (<?= e($gv['TenDangNhap']) ?>)</option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <?php endif; ?>
                     <div class="form-group admin-form-full">
                         <label class="form-label" for="mo_ta">Mô tả</label>
                         <textarea id="mo_ta" name="mo_ta" class="form-control" rows="3"

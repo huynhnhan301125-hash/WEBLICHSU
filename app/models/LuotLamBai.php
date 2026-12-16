@@ -186,7 +186,7 @@ class LuotLamBai {
         ];
         if (!$this->db) return $result;
 
-        $totalLessons = (int)$this->db->query("SELECT COUNT(*) FROM bai_hoc")->fetchColumn();
+        $totalLessons = (int)$this->db->query("SELECT COUNT(DISTINCT MaBaiHoc) FROM de_trac_nghiem WHERE MaBaiHoc IS NOT NULL")->fetchColumn();
         $completedIds = $this->getCompletedBaiHocIds($maTaiKhoan);
 
         $stmt = $this->db->prepare(

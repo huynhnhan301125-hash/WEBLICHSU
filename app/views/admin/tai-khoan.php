@@ -36,7 +36,8 @@ $vaiTroBadge = ['admin' => 'badge-blue', 'giaovien' => 'badge-purple', 'hocvien'
                     <th>Vai trò</th>
                     <th>Trạng thái</th>
                     <th>Ngày tạo</th>
-                    <th style="width:340px;">Phân quyền / Thao tác</th>
+                    <th style="width:300px;">Phân quyền</th>
+                    <th style="width:130px;">Khóa / Mở khóa</th>
                 </tr>
             </thead>
             <tbody>
@@ -58,8 +59,8 @@ $vaiTroBadge = ['admin' => 'badge-blue', 'giaovien' => 'badge-purple', 'hocvien'
                     <td class="admin-cell-sub"><?= e(date('d/m/Y', strtotime($tk['NgayTao']))) ?></td>
                     <td>
                         <?php if ((int)$tk['MaTaiKhoan'] !== (int)$currentId): ?>
-                        <div class="admin-actions">
-                            <form method="post" action="<?= BASE_URL ?>/admin/tai-khoan/doi-vai-tro" class="admin-inline-form">
+                        <form method="post" action="<?= BASE_URL ?>/admin/tai-khoan/doi-vai-tro" class="admin-inline-form"
+                              onsubmit="return confirm('Đổi quyền tài khoản <?= e(addslashes($tk['HoTen'])) ?> thành ' + this.vai_tro.options[this.vai_tro.selectedIndex].text + '?');">
                                 <?php if (!empty($isPartial)): ?><input type="hidden" name="partial" value="1"><?php endif; ?>
                                 <input type="hidden" name="ma_tai_khoan" value="<?= (int)$tk['MaTaiKhoan'] ?>">
                                 <select name="vai_tro" class="form-control" aria-label="Chọn vai trò mới">
@@ -69,13 +70,23 @@ $vaiTroBadge = ['admin' => 'badge-blue', 'giaovien' => 'badge-purple', 'hocvien'
                                 </select>
                                 <button type="submit" class="btn btn-outline-sm">Đổi quyền</button>
                             </form>
-                            <form method="post" action="<?= BASE_URL ?>/admin/tai-khoan/doi-trang-thai" class="admin-inline-form">
+                        <?php else: ?>
+                        <span class="admin-cell-sub">Tài khoản của bạn</span>
+                        <?php endif; ?>
+                    </td>
+                    <td>
+                        <?php if ((int)$tk['MaTaiKhoan'] !== (int)$currentId): ?>
+                            <form method="post" action="<?= BASE_URL ?>/admin/tai-khoan/doi-trang-thai" class="admin-inline-form"
+                                  onsubmit="return confirm('<?= $tk['TrangThai'] === 'active' ? 'Khóa' : 'Mở khóa' ?> tài khoản <?= e(addslashes($tk['HoTen'])) ?>?');">
                                 <?php if (!empty($isPartial)): ?><input type="hidden" name="partial" value="1"><?php endif; ?>
                                 <input type="hidden" name="ma_tai_khoan" value="<?= (int)$tk['MaTaiKhoan'] ?>">
                                 <input type="hidden" name="trang_thai" value="<?= $tk['TrangThai'] === 'active' ? 'locked' : 'active' ?>">
-                                <button type="submit" class="btn btn-outline-sm"><?= $tk['TrangThai'] === 'active' ? 'Khóa' : 'Mở khóa' ?></button>
+                                <?php if ($tk['TrangThai'] === 'active'): ?>
+                                <button type="submit" class="btn btn-outline-sm" style="background:#DC2626;border-color:#DC2626;color:#fff;">Khóa</button>
+                                <?php else: ?>
+                                <button type="submit" class="btn btn-outline-sm" style="background:#16A34A;border-color:#16A34A;color:#fff;">Mở khóa</button>
+                                <?php endif; ?>
                             </form>
-                        </div>
                         <?php else: ?>
                         <span class="admin-cell-sub">Tài khoản của bạn</span>
                         <?php endif; ?>
@@ -83,7 +94,7 @@ $vaiTroBadge = ['admin' => 'badge-blue', 'giaovien' => 'badge-purple', 'hocvien'
                 </tr>
                 <?php endforeach; ?>
                 <?php if (empty($tai_khoan)): ?>
-                <tr><td colspan="6" class="admin-empty-cell">Không có tài khoản nào khớp điều kiện lọc.</td></tr>
+                <tr><td colspan="7" class="admin-empty-cell">Không có tài khoản nào khớp điều kiện lọc.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>

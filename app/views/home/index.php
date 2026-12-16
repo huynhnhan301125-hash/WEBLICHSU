@@ -17,12 +17,14 @@
                     Sự kiện, nhân vật, video bài giảng, đề trắc nghiệm... với lời giải &amp; dẫn chứng sử liệu chi tiết. Chế độ phòng thi sát với cấu trúc đề thi thật.
                 </p>
                 <div class="hero-cta-group">
-                    <a href="<?= BASE_URL ?>/hoc-vien" class="btn btn-primary-lg">Bắt đầu học miễn phí →</a>
+                    <a href="<?= BASE_URL ?>/hoc-vien" class="btn btn-primary-lg"><?= Auth::isLoggedIn() ? 'Vào học' : 'Bắt đầu học miễn phí →' ?></a>
                     <a href="#lo-trinh" class="btn btn-secondary-lg">Xem thử một lộ trình</a>
                 </div>
+                <?php if (!Auth::isLoggedIn()): ?>
                 <div class="hero-note">
                     Đăng ký miễn phí, bắt đầu ngay với kho tư liệu Lịch sử phân kỳ trực quan.
                 </div>
+                <?php endif; ?>
             </div>
 
             <!-- Cột Phải: Linh vật Trâu Việt Nam -->
@@ -61,7 +63,7 @@
                 </div>
                 <div class="stat-card stat-amber home-stat-lessons">
                     <div class="stat-number" style="color:#F59E0B;"><?= e($stats['bai_hoc'] ?? '48') ?></div>
-                    <div class="stat-label">Bài học &amp; Video</div>
+                    <div class="stat-label">Bài học</div>
                 </div>
                 <div class="stat-card stat-cyan home-stat-exams">
                     <div class="stat-number" style="color:#06B6D4;"><?= e($stats['de_thi'] ?? '73') ?></div>
@@ -311,7 +313,11 @@
                     <span class="badge-pill badge-blue home-cta-badge" style="margin-bottom:12px;">BẮT ĐẦU NGAY</span>
                     <h2 class="home-cta-title" style="font-size:2rem;font-weight:800;margin-bottom:10px;">Hiểu cội nguồn, vươn biển lớn.</h2>
                     <p class="home-cta-desc" style="color:var(--text-secondary);margin-bottom:20px;">Lộ trình phân kỳ rõ ràng, mạch lạc, đa dạng video bài giảng <br>và đề trắc nghiệm giúp bạn nhớ lâu từng sự kiện.</p>
+                    <?php if (Auth::isLoggedIn()): ?>
+                    <a href="<?= BASE_URL ?>/hoc-vien" class="btn btn-primary-lg home-cta-btn">Vào học</a>
+                    <?php else: ?>
                     <a href="<?= BASE_URL ?>/dang-ky" class="btn btn-primary-lg home-cta-btn">Bắt đầu học miễn phí →</a>
+                    <?php endif; ?>
                 </div>
                 <div class="mascot-frame home-cta-mascot" style="width:180px;height:180px;flex-shrink:0;">
                     <img src="<?= BASE_URL ?>/assets/img/TrauVN.png" alt="Trâu Việt Nam Lịch sử">

@@ -1,8 +1,3 @@
-<?php
-$iframeTitle     = 'Nội dung Bảng học tập';
-$iframeBodyClass = 'dashboard-iframe-body';
-require APP_ROOT . '/views/layouts/iframe-top.php';
-?>
     <!-- Bộ lọc Chọn lớp (bấm lọc chỉ tải lại khung dashboardFrame) -->
     <section class="class-filter-section" style="margin-bottom:24px;">
         <div class="class-filter-heading" style="font-size:0.85rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;margin-bottom:10px;">
@@ -23,7 +18,7 @@ require APP_ROOT . '/views/layouts/iframe-top.php';
                 <?php
                 $targetTab = ($key === 'on-thi') ? 'de-thi' : (($tab === 'de-thi' && $key !== 'on-thi') ? 'lo-trinh' : $tab);
                 ?>
-                <a href="<?= BASE_URL ?>/hoc-vien?partial=1&amp;lop=<?= e($key) ?>&amp;tab=<?= e($targetTab) ?><?= e($qParam) ?>"
+                <a href="<?= BASE_URL ?>/hoc-vien?lop=<?= e($key) ?>&amp;tab=<?= e($targetTab) ?><?= e($qParam) ?>"
                    class="class-chip <?= $lop === $key ? 'active' : '' ?>">
                     <span class="class-chip-label"><?= e($opt['label']) ?></span>
                     <span class="badge-pill class-chip-badge <?= $lop === $key ? 'badge-blue' : 'badge-muted' ?>" style="font-size:0.74rem;padding:3px 9px;">
@@ -35,7 +30,6 @@ require APP_ROOT . '/views/layouts/iframe-top.php';
 
         <!-- Thanh tìm kiếm bài học (UC-HV-07 - GET thuần PHP trong iframe) -->
         <form method="get" action="<?= BASE_URL ?>/hoc-vien" class="search-bar">
-            <input type="hidden" name="partial" value="1">
             <input type="hidden" name="lop" value="<?= e($lop) ?>">
             <input type="hidden" name="tab" value="<?= $tab === 'lo-trinh' ? 'lo-trinh' : 'tat-ca' ?>">
             <input type="text" name="q" class="form-control search-input"
@@ -45,7 +39,7 @@ require APP_ROOT . '/views/layouts/iframe-top.php';
                 Tìm bài học
             </button>
             <?php if ($keyword !== '' || !empty($selected_lo_trinh)): ?>
-                <a href="<?= BASE_URL ?>/hoc-vien?partial=1&amp;lop=<?= e($lop) ?>&amp;tab=<?= e($tab) ?>" class="btn btn-outline-sm search-clear-btn">
+                <a href="<?= BASE_URL ?>/hoc-vien?lop=<?= e($lop) ?>&amp;tab=<?= e($tab) ?>" class="btn btn-outline-sm search-clear-btn">
                     Xóa bộ lọc
                 </a>
             <?php endif; ?>
@@ -80,7 +74,7 @@ require APP_ROOT . '/views/layouts/iframe-top.php';
                 <?php if (!empty($selected_lo_trinh)): ?>
                     <div class="alert alert-info roadmap-filter-banner" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
                         <span class="roadmap-filter-label">Đang xem riêng: <strong><?= e($selected_lo_trinh['TenLoTrinh']) ?></strong></span>
-                        <a href="<?= BASE_URL ?>/hoc-vien?partial=1&amp;lop=<?= e($lop) ?>&amp;tab=lo-trinh" class="roadmap-filter-reset" style="text-decoration:underline;">← Xem tất cả lộ trình</a>
+                        <a href="<?= BASE_URL ?>/hoc-vien?lop=<?= e($lop) ?>&amp;tab=lo-trinh" class="roadmap-filter-reset" style="text-decoration:underline;">← Xem tất cả lộ trình</a>
                     </div>
                 <?php endif; ?>
 
@@ -126,8 +120,8 @@ require APP_ROOT . '/views/layouts/iframe-top.php';
                                                     <span class="badge-pill badge-green roadmap-lesson-status" style="font-size:0.74rem;padding:3px 10px;">Đã hoàn thành</span>
                                                 <?php endif; ?>
                                             </div>
-                                            <a href="<?= BASE_URL ?>/hoc-vien/bai-hoc/<?= (int)$bai['MaBaiHoc'] ?>" target="_top" class="pill-cta roadmap-lesson-cta">
-                                                Vào học &amp; Thi →
+                                            <a href="<?= BASE_URL ?>/hoc-vien/bai-hoc/<?= (int)$bai['MaBaiHoc'] ?>" class="pill-cta roadmap-lesson-cta">
+                                                <?= (int)($bai['SoDeThi'] ?? 0) > 0 ? 'Vào học &amp; Thi →' : 'Vào học' ?>
                                             </a>
                                         </div>
                                     <?php endforeach; ?>
@@ -171,8 +165,8 @@ require APP_ROOT . '/views/layouts/iframe-top.php';
                                     <?php else: ?>
                                         <span class="badge-pill badge-muted topic-card-status" style="font-size:0.75rem;">Chưa đạt</span>
                                     <?php endif; ?>
-                                    <a href="<?= BASE_URL ?>/hoc-vien/bai-hoc/<?= (int)$bai['MaBaiHoc'] ?>" target="_top" class="pill-cta topic-card-cta">
-                                        Học bài →
+                                    <a href="<?= BASE_URL ?>/hoc-vien/bai-hoc/<?= (int)$bai['MaBaiHoc'] ?>" class="pill-cta topic-card-cta">
+                                        <?= (int)($bai['SoDeThi'] ?? 0) > 0 ? 'Học bài →' : 'Vào học' ?>
                                     </a>
                                 </div>
                             </div>
@@ -215,12 +209,12 @@ require APP_ROOT . '/views/layouts/iframe-top.php';
                                 </div>
                                 <div class="exam-card-footer" style="display:flex;gap:10px;flex-wrap:wrap;">
                                     <?php if (!empty($de['MaBaiHoc'])): ?>
-                                        <a href="<?= BASE_URL ?>/hoc-vien/bai-hoc/<?= (int)$de['MaBaiHoc'] ?>" target="_top" class="btn btn-outline-sm exam-card-lesson-btn">
+                                        <a href="<?= BASE_URL ?>/hoc-vien/bai-hoc/<?= (int)$de['MaBaiHoc'] ?>" class="btn btn-outline-sm exam-card-lesson-btn">
                                             Xem bài học
                                         </a>
                                     <?php endif; ?>
                                     <?php if ($duCau): ?>
-                                        <a href="<?= BASE_URL ?>/hoc-vien/phong-thi/<?= (int)$de['MaDe'] ?>" target="_top" class="btn btn-primary-lg exam-card-start-btn" style="padding:9px 18px;font-size:0.9rem;">
+                                        <a href="<?= BASE_URL ?>/hoc-vien/phong-thi/<?= (int)$de['MaDe'] ?>" class="btn btn-primary-lg exam-card-start-btn" style="padding:9px 18px;font-size:0.9rem;">
                                             Vào phòng thi →
                                         </a>
                                     <?php else: ?>
@@ -238,7 +232,7 @@ require APP_ROOT . '/views/layouts/iframe-top.php';
                 <?php if (empty($lich_su)): ?>
                     <div class="feature-card history-empty" style="padding:32px;text-align:center;color:var(--text-muted);">
                         <p class="history-empty-text" style="margin-bottom:12px;">Bạn chưa hoàn thành lượt làm bài nào.</p>
-                        <a href="<?= BASE_URL ?>/hoc-vien?partial=1&amp;lop=on-thi&amp;tab=de-thi" class="btn btn-primary-lg history-empty-cta" style="font-size:0.9rem;padding:10px 20px;">
+                        <a href="<?= BASE_URL ?>/hoc-vien?lop=on-thi&amp;tab=de-thi" class="btn btn-primary-lg history-empty-cta" style="font-size:0.9rem;padding:10px 20px;">
                             Chọn đề thi để bắt đầu →
                         </a>
                     </div>
@@ -279,17 +273,17 @@ require APP_ROOT . '/views/layouts/iframe-top.php';
                                             <?= !empty($ls['ThoiGianNopBai']) ? date('d/m/Y H:i', strtotime($ls['ThoiGianNopBai'])) : '—' ?>
                                         </td>
                                         <td class="history-actions-cell" style="text-align:center;white-space:nowrap;">
-                                            <a href="<?= BASE_URL ?>/hoc-vien/ket-qua?luot=<?= (int)$ls['MaLuotLam'] ?>" target="_top" class="history-detail-link" style="color:var(--primary-blue);font-weight:700;font-size:0.85rem;">
+                                            <a href="<?= BASE_URL ?>/hoc-vien/ket-qua?luot=<?= (int)$ls['MaLuotLam'] ?>" class="history-detail-link" style="color:var(--primary-blue);font-weight:700;font-size:0.85rem;">
                                                 Xem chi tiết
                                             </a>
                                             <?php if ((int)($ls['SoCauSai'] ?? 0) > 0): ?>
                                                 &nbsp;|&nbsp;
-                                                <a href="<?= BASE_URL ?>/hoc-vien/on-cau-sai/<?= (int)$ls['MaLuotLam'] ?>" target="_top" class="history-wrong-link" style="color:#DC2626;font-weight:700;font-size:0.85rem;">
+                                                <a href="<?= BASE_URL ?>/hoc-vien/on-cau-sai/<?= (int)$ls['MaLuotLam'] ?>" class="history-wrong-link" style="color:#DC2626;font-weight:700;font-size:0.85rem;">
                                                     Ôn câu sai (<?= (int)$ls['SoCauSai'] ?>)
                                                 </a>
                                             <?php endif; ?>
                                             &nbsp;|&nbsp;
-                                            <a href="<?= BASE_URL ?>/hoc-vien/phong-thi/<?= (int)$ls['MaDe'] ?>" target="_top" class="history-retry-link" style="color:var(--text-secondary);font-weight:600;font-size:0.85rem;">
+                                            <a href="<?= BASE_URL ?>/hoc-vien/phong-thi/<?= (int)$ls['MaDe'] ?>" class="history-retry-link" style="color:var(--text-secondary);font-weight:600;font-size:0.85rem;">
                                                 Làm lại
                                             </a>
                                         </td>
@@ -302,4 +296,3 @@ require APP_ROOT . '/views/layouts/iframe-top.php';
             </section>
         </div>
     </div>
-<?php require APP_ROOT . '/views/layouts/iframe-bottom.php'; ?>

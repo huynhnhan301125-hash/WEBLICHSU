@@ -36,24 +36,6 @@ class StudentController extends Controller {
         }
 
         $luotModel = new LuotLamBai();
-        if (empty($_GET['partial'])) {
-            $frameParams = array_filter([
-                'partial' => '1',
-                'lop'     => $lop,
-                'tab'     => $tab,
-                'lotrinh' => $loTrinhId > 0 ? $loTrinhId : null,
-                'q'       => $keyword !== '' ? $keyword : null,
-            ], fn($v) => $v !== null);
-
-            $this->render('student/dashboard', [
-                'pageTitle'  => 'Bảng học tập — Sử Việt',
-                'user'       => $user,
-                'thong_ke'   => $luotModel->getThongKeHocTap($userId),
-                'iframe_src' => BASE_URL . '/hoc-vien?' . http_build_query($frameParams),
-                'isHomePage' => false,
-            ]);
-            return;
-        }
 
         $loTrinhModel = new LoTrinh();
         $bhModel      = new BaiHoc();
@@ -69,7 +51,11 @@ class StudentController extends Controller {
         }
         unset($lt);
 
-        $this->render('student/dashboard-noi-dung', [
+        $this->render('student/dashboard', [
+            'pageTitle'         => 'Bảng học tập — Sử Việt',
+            'user'              => $user,
+            'thong_ke'          => $luotModel->getThongKeHocTap($userId),
+            'isHomePage'        => false,
             'lop'               => $lop,
             'tab'               => $tab,
             'keyword'           => $keyword,

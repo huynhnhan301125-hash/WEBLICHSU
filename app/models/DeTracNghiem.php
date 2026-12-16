@@ -126,6 +126,12 @@ class DeTracNghiem {
     /**
      * Đếm tổng số đề trắc nghiệm toàn hệ thống.
      */
+    /** Đếm đề thi thử (LoaiDe = 'ThiThu'). */
+    public function countThiThu(): int {
+        if (!$this->db) return 0;
+        return (int)$this->db->query("SELECT COUNT(*) FROM de_trac_nghiem WHERE LoaiDe = 'ThiThu'")->fetchColumn();
+    }
+
     public function countAll(): int {
         if (!$this->db) return 0;
         return (int)$this->db->query("SELECT COUNT(*) FROM de_trac_nghiem")->fetchColumn();

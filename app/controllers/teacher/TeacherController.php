@@ -89,8 +89,10 @@ class TeacherController extends Controller {
             return;
         }
         $this->render('teacher/nhom-form', array_merge($this->flashData(), [
-            'pageTitle' => ($nhom ? 'Sửa nhóm học tập' : 'Tạo nhóm học tập') . ' — Sử Việt',
-            'nhom'      => $nhom,
+            'pageTitle'     => ($nhom ? 'Sửa nhóm học tập' : 'Tạo nhóm học tập') . ' — Sử Việt',
+            'nhom'          => $nhom,
+            'is_admin'      => Auth::isAdmin(),
+            'ds_giao_vien'  => Auth::isAdmin() ? (new TaiKhoan())->getAllAdmin('giaovien', 'active') : [],
         ]));
     }
 
@@ -114,7 +116,14 @@ class TeacherController extends Controller {
             $nhModel->update($id, $tenNhom, $moTa);
             $this->redirect("/giao-vien/nhom/$id?msg=updated");
         } else {
-            $newId = $nhModel->create($this->teacherId(), $tenNhom, $moTa);
+            $maGiaoVien = $this->teacherId();
+            if (Auth::isAdmin() && (int)($_POST['ma_giao_vien'] ?? 0) > 0) {
+                $gv = (new TaiKhoan())->findById((int)$_POST['ma_giao_vien']);
+                if ($gv && $gv['VaiTro'] === 'giaovien') {
+                    $maGiaoVien = (int)$gv['MaTaiKhoan'];
+                }
+            }
+            $newId = $nhModel->create($maGiaoVien, $tenNhom, $moTa);
             $this->redirect($newId > 0 ? "/giao-vien/nhom/$newId?msg=created" : '/giao-vien?err=invalid');
         }
     }

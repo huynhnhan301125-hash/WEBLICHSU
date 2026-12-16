@@ -12,12 +12,16 @@ class BaiHoc {
     /**
      * Lấy danh sách bài học (hỗ trợ lọc theo khối lớp và tìm kiếm từ khóa).
      */
-    public function getAll(?string $khoiLop = null, ?string $keyword = null): array {
+    public function getAll(?string $khoiLop = null, ?string $keyword = null, ?int $maLoTrinh = null): array {
         if (!$this->db) return [];
 
         $sql = "SELECT bh.*,
                        (SELECT COUNT(*) FROM video_bai_giang v WHERE v.MaBaiHoc = bh.MaBaiHoc AND v.TrangThai = 'active') AS SoVideo,
-                       (SELECT COUNT(*) FROM de_trac_nghiem d WHERE d.MaBaiHoc = bh.MaBaiHoc) AS SoDeThi
+                       (SELECT COUNT(*) FROM de_trac_nghiem d WHERE d.MaBaiHoc = bh.MaBaiHoc) AS SoDeThi,
+                       (SELECT GROUP_CONCAT(lt.TenLoTrinh ORDER BY lt.ThuTu SEPARATOR ', ')
+                          FROM lo_trinh_bai_hoc ltb
+                          JOIN lo_trinh lt ON lt.MaLoTrinh = ltb.MaLoTrinh
+                         WHERE ltb.MaBaiHoc = bh.MaBaiHoc) AS TenLoTrinh
                 FROM bai_hoc bh
                 WHERE 1 = 1";
         $params = [];
@@ -26,6 +30,12 @@ class BaiHoc {
         if ($khoiLop !== null && in_array($khoiLop, $validLop, true)) {
             $sql .= " AND bh.KhoiLop = ?";
             $params[] = $khoiLop;
+        }
+
+        if ($maLoTrinh !== null && $maLoTrinh > 0) {
+            $sql .= " AND EXISTS (SELECT 1 FROM lo_trinh_bai_hoc ltb2
+                                   WHERE ltb2.MaBaiHoc = bh.MaBaiHoc AND ltb2.MaLoTrinh = ?)";
+            $params[] = $maLoTrinh;
         }
 
         if ($keyword !== null && trim($keyword) !== '') {

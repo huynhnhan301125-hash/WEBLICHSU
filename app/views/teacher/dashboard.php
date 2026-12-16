@@ -9,11 +9,14 @@
                     <?= !empty($is_admin) ? 'Bạn đang xem với quyền Quản trị viên — hiển thị mọi nhóm trong hệ thống.' : 'Quản lý nhóm học viên: tạo nhóm, gửi mã tham gia, chọn bài và theo dõi tiến độ.' ?>
                 </p>
             </div>
+            <?php if (!empty($nhom)): ?>
             <a href="<?= BASE_URL ?>/giao-vien/nhom/them" class="btn btn-primary-lg" style="font-size:0.9rem;padding:10px 20px;">+ Tạo nhóm mới</a>
+            <?php endif; ?>
         </div>
 
         <?php require APP_ROOT . '/views/teacher/_flash.php'; ?>
 
+        <?php if (!empty($nhom) || ($keyword ?? '') !== ''): ?>
         <!-- Thẻ thống kê -->
         <div class="stats-grid" style="margin-bottom:28px;">
             <div class="stat-card">
@@ -33,6 +36,8 @@
                 <button type="submit" class="btn btn-outline-sm">Tìm</button>
             </form>
         </div>
+
+        <?php endif; ?>
 
         <!-- Danh sách nhóm -->
         <?php if (empty($nhom)): ?>

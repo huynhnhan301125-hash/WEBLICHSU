@@ -179,13 +179,16 @@ class AdminController extends Controller {
     /** Danh sách bài học (lọc theo khối lớp, tìm theo từ khóa). */
     public function danhSachBaiHoc(): void {
         Auth::requireAdmin();
-        $khoiLop = $_GET['khoi_lop'] ?? null;
-        $keyword = trim($_GET['q'] ?? '');
+        $khoiLop   = $_GET['khoi_lop'] ?? null;
+        $keyword   = trim($_GET['q'] ?? '');
+        $maLoTrinh = (int)($_GET['lo_trinh'] ?? 0);
         $this->render('admin/bai-hoc', array_merge($this->frameData('bai-hoc'), [
-            'pageTitle' => 'Quản lý bài học — Admin',
-            'bai_hoc'   => (new BaiHoc())->getAll($khoiLop ?: null, $keyword ?: null),
-            'khoi_lop'  => $khoiLop,
-            'keyword'   => $keyword,
+            'pageTitle'  => 'Quản lý bài học — Admin',
+            'bai_hoc'    => (new BaiHoc())->getAll($khoiLop ?: null, $keyword ?: null, $maLoTrinh ?: null),
+            'khoi_lop'   => $khoiLop,
+            'keyword'    => $keyword,
+            'lo_trinh'   => (new LoTrinh())->getAll(),
+            'ma_lo_trinh'=> $maLoTrinh,
         ]));
     }
 

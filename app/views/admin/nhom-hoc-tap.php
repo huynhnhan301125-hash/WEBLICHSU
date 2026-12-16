@@ -10,7 +10,6 @@ require APP_ROOT . '/views/admin/_flash.php';
         <input type="text" name="q" class="form-control" placeholder="Tìm tên nhóm, mã tham gia, giáo viên…" value="<?= e($keyword ?? '') ?>">
         <button type="submit" class="btn btn-outline-sm">Tìm</button>
     </form>
-    <a href="<?= BASE_URL ?>/giao-vien" target="_top" class="btn btn-gradient-sm">Khu vực Giáo viên</a>
 </div>
 
 <div class="feature-card" style="padding:0;overflow:hidden;">
@@ -65,7 +64,7 @@ require APP_ROOT . '/views/admin/_flash.php';
                 </tr>
                 <?php endforeach; ?>
                 <?php if (empty($nhom)): ?>
-                <tr><td colspan="8" class="admin-empty-cell">Chưa có nhóm học tập nào. Giáo viên đăng nhập và tạo nhóm ở khu vực Giáo viên (/giao-vien).</td></tr>
+                <tr><td colspan="8" class="admin-empty-cell">Chưa có nhóm học tập nào.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>

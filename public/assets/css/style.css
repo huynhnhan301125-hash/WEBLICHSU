@@ -895,3 +895,7 @@ a {
 .admin-overview-box p:first-of-type { padding-top:16px; }
 .admin-overview-box p:last-child { padding-bottom:18px; }
 @media (max-width:860px) { .admin-overview-grid { grid-template-columns:1fr; } }
+
+.admin-side-heading { padding:16px 22px 6px; font-size:0.78rem; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:rgba(255,255,255,0.55); }
+a.admin-overview-box-link { display:block; color:inherit; }
+a.admin-overview-box-link:hover { border-color:var(--primary-blue); box-shadow:var(--shadow-md); }

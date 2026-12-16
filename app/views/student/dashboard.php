@@ -10,8 +10,7 @@
             </div>
             <div class="dashboard-header-actions" style="display:flex;gap:10px;flex-wrap:wrap;">
                 <a href="<?= BASE_URL ?>/hoc-vien/bang-xep-hang" class="btn btn-outline-sm dashboard-bxh-btn">Bảng xếp hạng</a>
-                <a href="<?= BASE_URL ?>/hoc-vien?partial=1&amp;lop=on-thi&amp;tab=de-thi"
-                   target="dashboardFrame"
+                <a href="<?= BASE_URL ?>/hoc-vien?lop=on-thi&amp;tab=de-thi"
                    class="btn btn-primary-lg dashboard-exam-bank-btn"
                    style="font-size:0.9rem;padding:10px 20px;">
                     Kho đề thi thử
@@ -49,12 +48,7 @@
             </div>
         </section>
 
-        <!-- Vùng lọc lớp, tìm kiếm, chuyển tab & danh sách bài học trong iframe để không load lại toàn trang -->
-        <iframe src="<?= e($iframe_src) ?>"
-                name="dashboardFrame"
-                class="partial-iframe dashboard-iframe"
-                title="Khu vực lọc lớp, tìm kiếm và danh sách bài học">
-        </iframe>
+        <?php require APP_ROOT . '/views/student/dashboard-noi-dung.php'; ?>
     </div>
 </main>
 
