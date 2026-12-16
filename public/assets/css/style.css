@@ -919,3 +919,10 @@ a.admin-overview-box-link:hover { border-color:var(--primary-blue); box-shadow:v
 .admin-actions-wrap { flex-wrap:wrap; }
 .admin-action-chinh { background:var(--primary-blue); color:#fff; border-color:var(--primary-blue); }
 .admin-action-chinh:hover { background:var(--primary-blue-hover); }
+
+.admin-actions-gon { gap:6px; }
+.admin-actions-gon .admin-action-btn { padding:0 10px; }
+.teacher-group-card { position:relative; cursor:pointer; }
+.teacher-group-card:hover { border-color:var(--primary-blue); }
+.teacher-group-stretched::after { content:''; position:absolute; inset:0; }
+.teacher-group-card .admin-actions { position:relative; z-index:1; }

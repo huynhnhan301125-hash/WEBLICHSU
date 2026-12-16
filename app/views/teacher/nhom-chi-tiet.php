@@ -2,7 +2,7 @@
 
 <main class="section-block teacher-group-detail-page">
     <div class="container">
-        <p style="margin-bottom:10px;"><a href="<?= BASE_URL ?>/giao-vien" class="admin-action-link">← Danh sách nhóm</a></p>
+        <p style="margin-bottom:14px;"><a href="<?= BASE_URL ?>/giao-vien" class="btn btn-outline-sm">← Danh sách nhóm</a></p>
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:8px;">
             <h1 style="font-size:1.7rem;font-weight:800;"><?= e($nhom['TenNhom']) ?></h1>
             <div class="admin-actions">
@@ -145,7 +145,7 @@
                             <th class="admin-cell-center">Đề đã đạt</th>
                             <th class="admin-cell-center">Video đã xem</th>
                             <th>Làm bài gần nhất</th>
-                            <th style="width:210px;">Thao tác</th>
+                            <th style="width:270px;">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -168,11 +168,11 @@
                             <td class="admin-cell-sub"><?= !empty($tv['LanLamGanNhat']) ? e(date('d/m/Y H:i', strtotime($tv['LanLamGanNhat']))) : 'Chưa làm bài' ?></td>
                             <td>
                                 <div class="admin-actions">
-                                    <a class="admin-action-link" href="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$nhom['MaNhom'] ?>/hoc-vien/<?= (int)$tv['MaTaiKhoan'] ?>">Chi tiết</a>
+                                    <a class="admin-action-btn admin-action-thuong" href="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$nhom['MaNhom'] ?>/hoc-vien/<?= (int)$tv['MaTaiKhoan'] ?>">Chi tiết</a>
                                     <form method="post" action="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$nhom['MaNhom'] ?>/xoa-thanh-vien" class="admin-inline-form"
                                           onsubmit="return confirm('Loại học viên <?= e(addslashes($tv['HoTen'])) ?> khỏi nhóm?');">
                                         <input type="hidden" name="ma_tai_khoan" value="<?= (int)$tv['MaTaiKhoan'] ?>">
-                                        <button type="submit" class="btn btn-outline-sm">Loại khỏi nhóm</button>
+                                        <button type="submit" class="admin-action-btn admin-action-xoa">Loại khỏi nhóm</button>
                                     </form>
                                 </div>
                             </td>

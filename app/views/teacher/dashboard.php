@@ -48,7 +48,7 @@
         <?php else: ?>
         <div class="teacher-group-grid">
             <?php foreach ($nhom as $n): ?>
-            <div class="feature-card" style="padding:22px;">
+            <div class="feature-card teacher-group-card" style="padding:22px;">
                 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px;">
                     <h2 style="font-size:1.1rem;font-weight:700;"><?= e($n['TenNhom']) ?></h2>
                     <?php if (($n['TrangThai'] ?? 'active') === 'closed'): ?>
@@ -69,8 +69,8 @@
                     <?php if (!empty($n['TenGiaoVien'])): ?><br>GV: <?= e($n['TenGiaoVien']) ?><?php endif; ?>
                     · Tạo ngày <?= e(date('d/m/Y', strtotime($n['NgayTao']))) ?>
                 </p>
-                <div class="admin-actions admin-actions-wrap">
-                    <a class="admin-action-btn admin-action-chinh" href="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$n['MaNhom'] ?>">Thành viên &amp; tiến độ</a>
+                <div class="admin-actions admin-actions-wrap admin-actions-gon">
+                    <a class="admin-action-btn admin-action-chinh teacher-group-stretched" href="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$n['MaNhom'] ?>">Thành viên &amp; tiến độ</a>
                     <a class="admin-action-btn admin-action-thuong" href="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$n['MaNhom'] ?>/chon-bai">Chọn bài</a>
                     <a class="admin-action-btn admin-action-thuong" href="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$n['MaNhom'] ?>/sua">Sửa</a>
                     <a class="admin-action-btn admin-action-xoa admin-action-xoa-cach" href="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$n['MaNhom'] ?>/xoa">Xóa</a>
