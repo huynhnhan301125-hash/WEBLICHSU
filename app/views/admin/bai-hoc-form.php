@@ -34,6 +34,7 @@ require APP_ROOT . '/views/admin/_flash.php';
             </div>
             <div class="form-group admin-form-full">
                 <label class="form-label" for="ma_lo_trinh">Lộ trình</label>
+                <input type="hidden" name="ma_lo_trinh_cu" value="<?= (int)($ma_lo_trinh_cu ?? $ma_lo_trinh_chon ?? 0) ?>">
                 <select id="ma_lo_trinh" name="ma_lo_trinh" class="form-control">
                     <option value="0">— Không thuộc lộ trình nào —</option>
                     <?php foreach (($lo_trinh ?? []) as $lt): ?>

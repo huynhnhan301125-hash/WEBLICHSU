@@ -186,4 +186,13 @@ class LoTrinh {
         );
         return $stmt->execute([$maLoTrinh, $maBaiHoc, $maLoTrinh]);
     }
+
+    /** Gỡ bài học khỏi đúng một lộ trình. */
+    public function goBaiHocKhoiLoTrinh(int $maLoTrinh, int $maBaiHoc): bool {
+        if (!$this->db) return false;
+        $stmt = $this->db->prepare(
+            "DELETE FROM lo_trinh_bai_hoc WHERE MaLoTrinh = ? AND MaBaiHoc = ?"
+        );
+        return $stmt->execute([$maLoTrinh, $maBaiHoc]);
+    }
 }

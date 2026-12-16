@@ -38,6 +38,7 @@ require APP_ROOT . '/views/admin/_flash.php';
                     <?php foreach ($bai_hoc as $bh): ?>
                     <label class="admin-checkbox-item" data-khoi-lop="<?= e($bh['KhoiLop'] ?? '') ?>">
                         <input type="checkbox" name="bai_hoc[]" value="<?= (int)$bh['MaBaiHoc'] ?>"
+                               data-ban-dau="<?= in_array((int)$bh['MaBaiHoc'], $bai_hoc_da_chon, true) ? '1' : '0' ?>"
                                <?= in_array((int)$bh['MaBaiHoc'], $bai_hoc_da_chon, true) ? 'checked' : '' ?>>
                         <span><?= e($bh['TieuDe']) ?> <span style="color:var(--text-muted);">(<?= e(khoiLopLabel($bh['KhoiLop'] ?? null)) ?>)</span>
                         <?php if (!empty($lo_trinh_khac[(int)$bh['MaBaiHoc']])): ?>
@@ -72,6 +73,20 @@ require APP_ROOT . '/views/admin/_flash.php';
     }
     chonKhoi.addEventListener('change', locBaiHoc);
     locBaiHoc();
+
+    // Đổi khối lớp làm một số bài đang thuộc lộ trình bị bỏ tích: hỏi xác nhận trước khi lưu
+    var khoiBanDau = chonKhoi.value;
+    chonKhoi.form.addEventListener('submit', function (e) {
+        if (chonKhoi.value === khoiBanDau || chonKhoi.value === 'on-thi') return;
+        var soBaiBiGo = 0;
+        cacBai.forEach(function (item) {
+            var oTich = item.querySelector('input[type=checkbox]');
+            if (oTich.dataset.banDau === '1' && item.dataset.khoiLop !== chonKhoi.value) soBaiBiGo++;
+        });
+        if (soBaiBiGo > 0 && !confirm('Đổi khối lớp sẽ gỡ ' + soBaiBiGo + ' bài học khỏi lộ trình này. Bạn có chắc muốn lưu?')) {
+            e.preventDefault();
+        }
+    });
 })();
 </script>
 <?php require APP_ROOT . '/views/admin/_frame_bottom.php'; ?>

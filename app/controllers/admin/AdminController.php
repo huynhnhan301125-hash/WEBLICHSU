@@ -227,7 +227,8 @@ class AdminController extends Controller {
         $moTa    = trim($_POST['mo_ta'] ?? '') ?: null;
         $khoiLop    = $_POST['khoi_lop'] ?? '10';
         $thuTu      = max(1, (int)($_POST['thu_tu'] ?? 1));
-        $maLoTrinh  = (int)($_POST['ma_lo_trinh'] ?? 0);
+        $maLoTrinh   = (int)($_POST['ma_lo_trinh'] ?? 0);
+        $maLoTrinhCu = (int)($_POST['ma_lo_trinh_cu'] ?? 0);
 
         if ($tieuDe === '') {
             $ltModel = new LoTrinh();
@@ -236,6 +237,7 @@ class AdminController extends Controller {
                 'bai_hoc'          => ['MaBaiHoc' => $id, 'TieuDe' => $tieuDe, 'MoTa' => $moTa, 'KhoiLop' => $khoiLop, 'ThuTu' => $thuTu],
                 'lo_trinh'         => $ltModel->getAll(),
                 'ma_lo_trinh_chon' => $maLoTrinh ?: null,
+                'ma_lo_trinh_cu'   => $maLoTrinhCu,
                 'thu_tu_tiep_theo' => $thuTu,
                 'flashError'       => 'Vui lòng nhập tiêu đề bài học.',
             ]));
@@ -250,10 +252,16 @@ class AdminController extends Controller {
             $maBaiHoc = $bhModel->create($tieuDe, $moTa, $khoiLop, $thuTu);
             $msg = 'created';
         }
-        // Lưu lộ trình giống form Lộ trình: gỡ khỏi mọi lộ trình rồi gắn vào lộ trình đã chọn
-        if ($maBaiHoc > 0) {
+        // Chỉ khi ô "Lộ trình" thay đổi mới đụng tới liên kết:
+        // gỡ khỏi đúng lộ trình cũ đang hiện trong ô (trừ lộ trình Ôn thi) rồi gắn vào lộ trình mới.
+        if ($maBaiHoc > 0 && $maLoTrinh !== $maLoTrinhCu) {
             $ltModel = new LoTrinh();
-            $ltModel->goBaiHocKhoiMoiLoTrinh($maBaiHoc);
+            if ($maLoTrinhCu > 0) {
+                $loTrinhCu = $ltModel->getById($maLoTrinhCu);
+                if ($loTrinhCu && ($loTrinhCu['KhoiLop'] ?? '') !== 'on-thi') {
+                    $ltModel->goBaiHocKhoiLoTrinh($maLoTrinhCu, $maBaiHoc);
+                }
+            }
             if ($maLoTrinh > 0) {
                 $ltModel->ganMotBaiHoc($maLoTrinh, $maBaiHoc);
             }
