@@ -37,7 +37,7 @@ require APP_ROOT . '/views/admin/_flash.php';
                     <th class="admin-cell-center" style="width:90px;">Video</th>
                     <th class="admin-cell-center" style="width:90px;">Đề thi</th>
                     <th class="admin-cell-center" style="width:90px;">Thứ tự</th>
-                    <th style="width:260px;">Hành động</th>
+                    <th style="width:350px;">Hành động</th>
                 </tr>
             </thead>
             <tbody>
@@ -57,10 +57,10 @@ require APP_ROOT . '/views/admin/_flash.php';
                     <td class="admin-cell-center"><?= (int)$bh['ThuTu'] ?></td>
                     <td>
                         <div class="admin-actions">
-                            <a class="admin-action-link" href="<?= BASE_URL ?>/admin/bai-hoc/<?= (int)$bh['MaBaiHoc'] ?>/video<?= $partialQuery ?>">Video</a>
-                            <a class="admin-action-link" href="<?= BASE_URL ?>/admin/bai-hoc/<?= (int)$bh['MaBaiHoc'] ?>/sua<?= $partialQuery ?>">Sửa</a>
-                            <a class="admin-action-link" href="<?= BASE_URL ?>/hoc-vien/bai-hoc/<?= (int)$bh['MaBaiHoc'] ?>" target="_blank">Xem trước</a>
-                            <a class="admin-action-link admin-action-danger" href="<?= BASE_URL ?>/admin/bai-hoc/<?= (int)$bh['MaBaiHoc'] ?>/xoa<?= $partialQuery ?>">Xóa</a>
+                            <a class="admin-action-btn admin-action-thuong" href="<?= BASE_URL ?>/admin/bai-hoc/<?= (int)$bh['MaBaiHoc'] ?>/video<?= $partialQuery ?>">Video</a>
+                            <a class="admin-action-btn admin-action-sua" href="<?= BASE_URL ?>/admin/bai-hoc/<?= (int)$bh['MaBaiHoc'] ?>/sua<?= $partialQuery ?>">Sửa</a>
+                            <a class="admin-action-btn admin-action-thuong" href="<?= BASE_URL ?>/hoc-vien/bai-hoc/<?= (int)$bh['MaBaiHoc'] ?>" target="_blank">Xem trước</a>
+                            <a class="admin-action-btn admin-action-xoa" href="<?= BASE_URL ?>/admin/bai-hoc/<?= (int)$bh['MaBaiHoc'] ?>/xoa<?= $partialQuery ?>">Xóa</a>
                         </div>
                     </td>
                 </tr>

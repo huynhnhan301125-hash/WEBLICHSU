@@ -34,9 +34,8 @@ $loaiDeLabel = ['TracNghiem' => 'Trắc nghiệm', 'ThiThu' => 'Thi thử'];
                     <th>Tên đề</th>
                     <th>Bài học</th>
                     <th class="admin-cell-center" style="width:110px;">Câu hỏi</th>
-                    <th class="admin-cell-center" style="width:130px;">Cấu hình</th>
                     <th style="width:110px;">BXH</th>
-                    <th style="width:210px;">Hành động</th>
+                    <th style="width:240px;">Hành động</th>
                 </tr>
             </thead>
             <tbody>
@@ -49,13 +48,12 @@ $loaiDeLabel = ['TracNghiem' => 'Trắc nghiệm', 'ThiThu' => 'Thi thử'];
                     </td>
                     <td class="admin-cell-sub"><?= e($de['TenBaiHoc'] ?? '— (đề độc lập)') ?></td>
                     <td class="admin-cell-center">
-                        <?= (int)$de['SoCauHienCo'] ?> / <?= (int)$de['SoCauHoi'] ?>
-                        <?php if ((int)$de['SoCauHienCo'] < (int)$de['SoCauHoi']): ?>
-                        <div><span class="badge-pill badge-amber">Thiếu câu dự trữ</span></div>
+                        <?php $thieuCau = (int)$de['SoCauHoi'] - (int)$de['SoCauHienCo']; ?>
+                        <?php if ($thieuCau > 0): ?>
+                        <span class="cau-hoi-label cau-hoi-thieu" title="Còn thiếu <?= $thieuCau ?> câu"><?= (int)$de['SoCauHienCo'] ?>/<?= (int)$de['SoCauHoi'] ?> câu</span>
+                        <?php else: ?>
+                        <span class="cau-hoi-label cau-hoi-du"><?= (int)$de['SoCauHienCo'] ?>/<?= (int)$de['SoCauHoi'] ?> câu</span>
                         <?php endif; ?>
-                    </td>
-                    <td class="admin-cell-center admin-cell-sub">
-                        <?= (int)$de['ThoiGianGioiHan'] ?> phút · đạt <?= e(rtrim(rtrim(number_format((float)$de['DiemDat'], 2), '0'), '.')) ?>đ
                     </td>
                     <td>
                         <?php if (!empty($de['HienThiBXH'])): ?>
@@ -66,15 +64,15 @@ $loaiDeLabel = ['TracNghiem' => 'Trắc nghiệm', 'ThiThu' => 'Thi thử'];
                     </td>
                     <td>
                         <div class="admin-actions">
-                            <a class="admin-action-link" href="<?= BASE_URL ?>/admin/de-thi/<?= (int)$de['MaDe'] ?>/cau-hoi<?= $partialQuery ?>">Câu hỏi</a>
-                            <a class="admin-action-link" href="<?= BASE_URL ?>/admin/de-thi/<?= (int)$de['MaDe'] ?>/sua<?= $partialQuery ?>">Sửa</a>
-                            <a class="admin-action-link admin-action-danger" href="<?= BASE_URL ?>/admin/de-thi/<?= (int)$de['MaDe'] ?>/xoa<?= $partialQuery ?>">Xóa</a>
+                            <a class="admin-action-btn admin-action-thuong" href="<?= BASE_URL ?>/admin/de-thi/<?= (int)$de['MaDe'] ?>/cau-hoi<?= $partialQuery ?>">Câu hỏi</a>
+                            <a class="admin-action-btn admin-action-sua" href="<?= BASE_URL ?>/admin/de-thi/<?= (int)$de['MaDe'] ?>/sua<?= $partialQuery ?>">Sửa</a>
+                            <a class="admin-action-btn admin-action-xoa" href="<?= BASE_URL ?>/admin/de-thi/<?= (int)$de['MaDe'] ?>/xoa<?= $partialQuery ?>">Xóa</a>
                         </div>
                     </td>
                 </tr>
                 <?php endforeach; ?>
                 <?php if (empty($de_list)): ?>
-                <tr><td colspan="7" class="admin-empty-cell">Chưa có đề nào khớp điều kiện lọc.</td></tr>
+                <tr><td colspan="6" class="admin-empty-cell">Chưa có đề nào khớp điều kiện lọc.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>

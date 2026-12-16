@@ -899,3 +899,15 @@ a {
 .admin-side-heading { padding:16px 22px 6px; font-size:0.78rem; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:rgba(255,255,255,0.55); }
 a.admin-overview-box-link { display:block; color:inherit; }
 a.admin-overview-box-link:hover { border-color:var(--primary-blue); box-shadow:var(--shadow-md); }
+
+.admin-actions { flex-wrap:nowrap; gap:8px; }
+.admin-action-btn { display:inline-flex; align-items:center; justify-content:center; height:32px; padding:0 14px; border-radius:8px; border:1px solid transparent; font-size:0.86rem; font-weight:600; white-space:nowrap; }
+.admin-action-sua { background:var(--primary-blue-soft); color:var(--primary-blue); border-color:#BFDBFE; }
+.admin-action-sua:hover { background:#DBEAFE; }
+.admin-action-thuong { background:#fff; color:var(--text-secondary); border-color:var(--border-color); }
+.admin-action-thuong:hover { background:var(--bg-subtle); }
+.admin-action-xoa { background:#FEF2F2; color:#DC2626; border-color:#FECACA; }
+.admin-action-xoa:hover { background:#FEE2E2; }
+.cau-hoi-label { display:inline-block; white-space:nowrap; padding:3px 10px; border-radius:6px; font-size:0.85rem; font-weight:600; }
+.cau-hoi-du { background:#DCFCE7; color:#15803D; }
+.cau-hoi-thieu { background:#FEE2E2; color:#B91C1C; }

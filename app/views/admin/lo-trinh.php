@@ -47,8 +47,8 @@ require APP_ROOT . '/views/admin/_flash.php';
                     <td class="admin-cell-center"><?= (int)$lt['ThuTu'] ?></td>
                     <td>
                         <div class="admin-actions">
-                            <a class="admin-action-link" href="<?= BASE_URL ?>/admin/lo-trinh/<?= (int)$lt['MaLoTrinh'] ?>/sua<?= $partialQuery ?>">Sửa</a>
-                            <a class="admin-action-link admin-action-danger" href="<?= BASE_URL ?>/admin/lo-trinh/<?= (int)$lt['MaLoTrinh'] ?>/xoa<?= $partialQuery ?>">Xóa</a>
+                            <a class="admin-action-btn admin-action-sua" href="<?= BASE_URL ?>/admin/lo-trinh/<?= (int)$lt['MaLoTrinh'] ?>/sua<?= $partialQuery ?>">Sửa</a>
+                            <a class="admin-action-btn admin-action-xoa" href="<?= BASE_URL ?>/admin/lo-trinh/<?= (int)$lt['MaLoTrinh'] ?>/xoa<?= $partialQuery ?>">Xóa</a>
                         </div>
                     </td>
                 </tr>
