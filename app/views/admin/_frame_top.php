@@ -1,49 +1,71 @@
 <?php
 /**
- * Khung đầu dùng chung cho các trang quản trị con (hỗ trợ cả trang độc lập lẫn nhúng trong iframe adminFrame).
+ * Khung quản trị dùng chung: thanh trên + thanh điều hướng bên trái (sidebar)
+ * theo khung mẫu, màu sắc đồng nhất với giao diện học viên (nền sáng,
+ * xanh dương thương hiệu --primary-blue, gradient xanh–tím của Sử Việt).
  */
-$isPartial      = !empty($isPartial);
-$activeAdminTab = $activeAdminTab ?? 'bai-hoc';
+$activeAdminTab = $activeAdminTab ?? 'tong-quan';
 $sectionTitle   = $sectionTitle ?? 'Quản trị hệ thống';
-$pageClass      = $pageClass ?? 'admin-subpage';
-$containerStyle = $containerStyle ?? '';
-$headerClass    = $headerClass ?? 'admin-subpage-header';
-$titleClass     = $titleClass ?? 'admin-subpage-title';
+$pageTitle      = $pageTitle ?? 'Quản trị — Sử Việt';
+$currentUser    = Auth::getCurrentUser();
+// Không còn dùng iframe: các link/form trong trang con không cần hậu tố partial
+$partialQuery = '';
+$partialAmp   = '';
+$isPartial    = false;
 
-$adminTabs = [
-    'lo-trinh'     => ['label' => 'Lộ trình',                 'url' => BASE_URL . '/admin/lo-trinh?partial=1'],
-    'bai-hoc'      => ['label' => 'Bài học & Video',          'url' => BASE_URL . '/admin/bai-hoc?partial=1'],
-    'de-thi'       => ['label' => 'Đề trắc nghiệm',           'url' => BASE_URL . '/admin/de-thi?partial=1'],
-    'nhap-cau-hoi' => ['label' => 'Nhập câu hỏi SQL',         'url' => BASE_URL . '/admin/nhap-cau-hoi?partial=1'],
-    'tai-khoan'    => ['label' => 'Tài khoản & Phân quyền',   'url' => BASE_URL . '/admin/tai-khoan?partial=1'],
-    'nhom-hoc-tap' => ['label' => 'Nhóm học tập',             'url' => BASE_URL . '/admin/nhom-hoc-tap?partial=1'],
+$adminMenu = [
+    'tong-quan'    => ['label' => 'Tổng quan',              'url' => BASE_URL . '/admin'],
+    'lo-trinh'     => ['label' => 'Danh sách Lộ trình',     'url' => BASE_URL . '/admin/lo-trinh'],
+    'bai-hoc'      => ['label' => 'Danh sách Bài học',      'url' => BASE_URL . '/admin/bai-hoc'],
+    'de-thi'       => ['label' => 'Danh sách Đề trắc nghiệm', 'url' => BASE_URL . '/admin/de-thi'],
+    'nhap-cau-hoi' => ['label' => 'Nhập câu hỏi SQL',       'url' => BASE_URL . '/admin/nhap-cau-hoi'],
+    'tai-khoan'    => ['label' => 'Danh sách tài khoản',    'url' => BASE_URL . '/admin/tai-khoan'],
+    'nhom-hoc-tap' => ['label' => 'Nhóm học tập',           'url' => BASE_URL . '/admin/nhom-hoc-tap'],
 ];
-// Hậu tố giữ chế độ iframe khi bấm link/gửi form trong các trang con quản trị
-$partialQuery = $isPartial ? '?partial=1' : '';
-$partialAmp   = $isPartial ? '&partial=1' : '';
 ?>
-<?php if ($isPartial): ?>
-    <?php
-    $iframeTitle     = $pageTitle ?? 'Quản trị — Sử Việt';
-    $iframeBodyClass = 'admin-iframe-body';
-    require APP_ROOT . '/views/layouts/iframe-top.php';
-    ?>
-    <div class="admin-partial-wrap"<?= $containerStyle ? ' style="' . e($containerStyle) . '"' : '' ?>>
-        <nav class="tabs-nav admin-partial-tabs" aria-label="Chuyển mục quản trị">
-            <?php foreach ($adminTabs as $tabKey => $tabInfo): ?>
-                <a href="<?= e($tabInfo['url']) ?>"
-                   class="tab-link <?= $activeAdminTab === $tabKey ? 'active' : '' ?>">
-                    <?= e($tabInfo['label']) ?>
-                </a>
-            <?php endforeach; ?>
-        </nav>
-        <h2 class="<?= e($titleClass) ?>" style="font-size:1.35rem;font-weight:800;margin-bottom:16px;"><?= e($sectionTitle) ?></h2>
-<?php else: ?>
-<?php require_once APP_ROOT . '/views/layouts/header.php'; ?>
-<main class="section-block <?= e($pageClass) ?>">
-    <div class="container"<?= $containerStyle ? ' style="' . e($containerStyle) . '"' : '' ?>>
-        <div class="<?= e($headerClass) ?>" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
-            <h1 class="<?= e($titleClass) ?>" style="font-size:1.6rem;font-weight:800;"><?= e($sectionTitle) ?></h1>
-            <a href="<?= BASE_URL ?>/admin" class="admin-back-link" style="color:var(--primary-blue);font-weight:600;">← Quay về Admin</a>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= e($pageTitle) ?></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css">
+</head>
+<body class="admin-shell-body">
+    <!-- Thanh trên -->
+    <header class="admin-topbar">
+        <a href="<?= BASE_URL ?>/admin" class="admin-topbar-brand">
+            <span class="logo-icon">QN</span>
+            <span>ADMIN — Sử Việt</span>
+        </a>
+        <div class="admin-topbar-actions">
+            <?php if ($currentUser): ?>
+            <span class="admin-topbar-user"><?= e($currentUser['ho_ten']) ?></span>
+            <a href="<?= BASE_URL ?>/dang-xuat" class="btn btn-outline-sm">Đăng xuất</a>
+            <?php endif; ?>
         </div>
-<?php endif; ?>
+    </header>
+
+    <div class="admin-layout">
+        <!-- Thanh điều hướng bên trái -->
+        <aside class="admin-sidebar">
+            <nav aria-label="Điều hướng quản trị">
+                <?php foreach ($adminMenu as $tabKey => $item): ?>
+                <a href="<?= e($item['url']) ?>"
+                   class="admin-side-link <?= $activeAdminTab === $tabKey ? 'active' : '' ?>">
+                    <?= e($item['label']) ?>
+                </a>
+                <?php endforeach; ?>
+                <div class="admin-side-divider"></div>
+                <a href="<?= BASE_URL ?>/giao-vien" class="admin-side-link">Khu vực Giáo viên</a>
+                <a href="<?= BASE_URL ?>/hoc-vien" class="admin-side-link">Về trang học viên</a>
+                <a href="<?= BASE_URL ?>/" class="admin-side-link">Về trang chủ</a>
+            </nav>
+        </aside>
+
+        <!-- Nội dung chính -->
+        <main class="admin-content">
+            <h1 class="admin-content-title"><?= e($sectionTitle) ?></h1>

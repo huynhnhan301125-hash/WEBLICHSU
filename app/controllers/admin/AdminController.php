@@ -37,7 +37,7 @@ class AdminController extends Controller {
             'dup'      => 'Tên đăng nhập hoặc email đã tồn tại.',
         ];
         return [
-            'isPartial'      => $this->isPartialRequest(),
+            'isPartial'      => false,
             'activeAdminTab' => $tab,
             'isHomePage'     => false,
             'flash'          => $messages[$_GET['msg'] ?? ''] ?? null,
@@ -74,18 +74,6 @@ class AdminController extends Controller {
         $ltModel = new LoTrinh();
         $nhModel = new NhomHocTap();
 
-        $tabMap = [
-            'lo-trinh'     => '/admin/lo-trinh?partial=1',
-            'bai-hoc'      => '/admin/bai-hoc?partial=1',
-            'de-thi'       => '/admin/de-thi?partial=1',
-            'nhap-cau-hoi' => '/admin/nhap-cau-hoi?partial=1',
-            'tai-khoan'    => '/admin/tai-khoan?partial=1',
-            'nhom-hoc-tap' => '/admin/nhom-hoc-tap?partial=1',
-        ];
-        $activeTab = trim($_GET['tab'] ?? 'lo-trinh');
-        if (!isset($tabMap[$activeTab])) {
-            $activeTab = 'lo-trinh';
-        }
 
         $currentUser = Auth::getCurrentUser();
         $this->render('admin/dashboard', [
@@ -99,7 +87,7 @@ class AdminController extends Controller {
             'so_hoc_vien'  => $tkModel->countStudents(),
             'so_giao_vien'=> $tkModel->countByRole('giaovien'),
             'so_nhom'      => $nhModel->countAll(),
-            'iframe_src'   => BASE_URL . $tabMap[$activeTab],
+            'activeAdminTab' => 'tong-quan',
             'isHomePage'   => false,
         ]);
     }
