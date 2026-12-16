@@ -11,7 +11,7 @@ require APP_ROOT . '/views/admin/_flash.php';
         <div class="admin-form-grid">
             <div class="form-group admin-form-full">
                 <label class="form-label" for="ten_de">Tên đề *</label>
-                <input type="text" id="ten_de" name="ten_de" class="form-control" required
+                <input type="text" id="ten_de" name="ten_de" class="form-control"
                        value="<?= e($de['TenDe'] ?? '') ?>" placeholder="VD: Kiểm tra 15 phút — Bài 1 Lịch sử 12">
             </div>
             <div class="form-group">
@@ -48,14 +48,14 @@ require APP_ROOT . '/views/admin/_flash.php';
                 <input type="number" id="diem_dat" name="diem_dat" class="form-control" min="0" max="10" step="0.25"
                        value="<?= e($de['DiemDat'] ?? 5) ?>">
             </div>
-            <div class="form-group">
+            <div class="form-group" id="o-so-vi-tri-bxh">
                 <label class="form-label" for="so_vi_tri_bxh">Số vị trí bảng xếp hạng</label>
                 <input type="number" id="so_vi_tri_bxh" name="so_vi_tri_bxh" class="form-control" min="1" max="100"
                        value="<?= (int)($de['SoViTriBXH'] ?? 10) ?>">
             </div>
             <div class="form-group admin-form-full">
                 <label class="admin-checkbox-item">
-                    <input type="checkbox" name="hien_thi_bxh" value="1"
+                    <input type="checkbox" id="hien_thi_bxh" name="hien_thi_bxh" value="1"
                            <?= !isset($de) || !empty($de['HienThiBXH']) ? 'checked' : '' ?>>
                     <span>Hiển thị bảng xếp hạng cho đề này</span>
                 </label>
@@ -68,4 +68,14 @@ require APP_ROOT . '/views/admin/_flash.php';
     </form>
 </div>
 
+<script>
+// Bỏ tích bảng xếp hạng thì ẩn ô "Số vị trí bảng xếp hạng"
+(function () {
+    var oTich = document.getElementById('hien_thi_bxh');
+    var oSoViTri = document.getElementById('o-so-vi-tri-bxh');
+    function capNhat() { oSoViTri.style.display = oTich.checked ? '' : 'none'; }
+    oTich.addEventListener('change', capNhat);
+    capNhat();
+})();
+</script>
 <?php require APP_ROOT . '/views/admin/_frame_bottom.php'; ?>

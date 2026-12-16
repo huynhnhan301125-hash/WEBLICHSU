@@ -11,7 +11,7 @@ require APP_ROOT . '/views/admin/_flash.php';
         <div class="admin-form-grid">
             <div class="form-group admin-form-full">
                 <label class="form-label" for="ten_lo_trinh">Tên lộ trình *</label>
-                <input type="text" id="ten_lo_trinh" name="ten_lo_trinh" class="form-control" required
+                <input type="text" id="ten_lo_trinh" name="ten_lo_trinh" class="form-control"
                        value="<?= e($lo_trinh['TenLoTrinh'] ?? '') ?>" placeholder="VD: Lịch sử Việt Nam lớp 12 — Học kỳ 1">
             </div>
             <div class="form-group admin-form-full">
@@ -34,12 +34,15 @@ require APP_ROOT . '/views/admin/_flash.php';
             </div>
             <div class="form-group admin-form-full">
                 <label class="form-label">Bài học thuộc lộ trình (tích chọn; thứ tự theo danh sách dưới đây)</label>
-                <div class="admin-checkbox-list">
+                <div class="admin-checkbox-list admin-checkbox-list-2cot" id="danh-sach-bai-hoc">
                     <?php foreach ($bai_hoc as $bh): ?>
-                    <label class="admin-checkbox-item">
+                    <label class="admin-checkbox-item" data-khoi-lop="<?= e($bh['KhoiLop'] ?? '') ?>">
                         <input type="checkbox" name="bai_hoc[]" value="<?= (int)$bh['MaBaiHoc'] ?>"
                                <?= in_array((int)$bh['MaBaiHoc'], $bai_hoc_da_chon, true) ? 'checked' : '' ?>>
-                        <span><?= e($bh['TieuDe']) ?> <span style="color:var(--text-muted);">(<?= e(khoiLopLabel($bh['KhoiLop'] ?? null)) ?>)</span></span>
+                        <span><?= e($bh['TieuDe']) ?> <span style="color:var(--text-muted);">(<?= e(khoiLopLabel($bh['KhoiLop'] ?? null)) ?>)</span>
+                        <?php if (!empty($lo_trinh_khac[(int)$bh['MaBaiHoc']])): ?>
+                        <span style="color:var(--text-muted);">— đã thuộc lộ trình: <?= e($lo_trinh_khac[(int)$bh['MaBaiHoc']]) ?></span>
+                        <?php endif; ?></span>
                     </label>
                     <?php endforeach; ?>
                     <?php if (empty($bai_hoc)): ?>
@@ -55,4 +58,20 @@ require APP_ROOT . '/views/admin/_flash.php';
     </form>
 </div>
 
+<script>
+// Chỉ hiện bài học đúng khối lớp đang chọn; "Ôn thi THPT & ĐGNL" hiện tất cả
+(function () {
+    var chonKhoi = document.getElementById('khoi_lop');
+    var cacBai = document.querySelectorAll('#danh-sach-bai-hoc .admin-checkbox-item');
+    function locBaiHoc() {
+        cacBai.forEach(function (item) {
+            var hien = chonKhoi.value === 'on-thi' || item.dataset.khoiLop === chonKhoi.value;
+            item.style.display = hien ? '' : 'none';
+            if (!hien) item.querySelector('input[type=checkbox]').checked = false;
+        });
+    }
+    chonKhoi.addEventListener('change', locBaiHoc);
+    locBaiHoc();
+})();
+</script>
 <?php require APP_ROOT . '/views/admin/_frame_bottom.php'; ?>

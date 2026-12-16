@@ -12,7 +12,7 @@ require APP_ROOT . '/views/admin/_flash.php';
         <div class="admin-form-grid">
             <div class="form-group admin-form-full">
                 <label class="form-label" for="tieu_de">Tiêu đề video *</label>
-                <input type="text" id="tieu_de" name="tieu_de" class="form-control" required
+                <input type="text" id="tieu_de" name="tieu_de" class="form-control"
                        value="<?= e($video['TieuDe'] ?? '') ?>" placeholder="VD: Phần 1 — Bối cảnh lịch sử">
             </div>
             <div class="form-group">
@@ -32,7 +32,7 @@ require APP_ROOT . '/views/admin/_flash.php';
             </div>
             <div class="form-group admin-form-full">
                 <label class="form-label" for="duong_dan">Đường dẫn video *</label>
-                <input type="text" id="duong_dan" name="duong_dan" class="form-control" required
+                <input type="text" id="duong_dan" name="duong_dan" class="form-control"
                        value="<?= e($video['DuongDan'] ?? '') ?>"
                        placeholder="https://www.youtube.com/watch?v=… hoặc link Google Drive, hoặc đường dẫn file">
             </div>

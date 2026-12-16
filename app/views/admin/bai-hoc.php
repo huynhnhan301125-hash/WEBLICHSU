@@ -60,7 +60,7 @@ require APP_ROOT . '/views/admin/_flash.php';
                             <a class="admin-action-btn admin-action-thuong" href="<?= BASE_URL ?>/admin/bai-hoc/<?= (int)$bh['MaBaiHoc'] ?>/video<?= $partialQuery ?>">Video</a>
                             <a class="admin-action-btn admin-action-sua" href="<?= BASE_URL ?>/admin/bai-hoc/<?= (int)$bh['MaBaiHoc'] ?>/sua<?= $partialQuery ?>">Sửa</a>
                             <a class="admin-action-btn admin-action-thuong" href="<?= BASE_URL ?>/hoc-vien/bai-hoc/<?= (int)$bh['MaBaiHoc'] ?>" target="_blank">Xem trước</a>
-                            <a class="admin-action-btn admin-action-xoa" href="<?= BASE_URL ?>/admin/bai-hoc/<?= (int)$bh['MaBaiHoc'] ?>/xoa<?= $partialQuery ?>">Xóa</a>
+                            <a class="admin-action-btn admin-action-xoa admin-action-xoa-cach" href="<?= BASE_URL ?>/admin/bai-hoc/<?= (int)$bh['MaBaiHoc'] ?>/xoa<?= $partialQuery ?>">Xóa</a>
                         </div>
                     </td>
                 </tr>

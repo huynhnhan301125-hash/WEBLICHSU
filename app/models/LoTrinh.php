@@ -140,4 +140,50 @@ class LoTrinh {
         return (int)$this->db->query("SELECT COUNT(*) FROM lo_trinh")->fetchColumn();
     }
 
+
+    /** Tên các lộ trình KHÁC mà từng bài học đang thuộc về: [MaBaiHoc => "Tên A, Tên B"]. */
+    public function getTenLoTrinhKhacTheoBaiHoc(int $truMaLoTrinh): array {
+        if (!$this->db) return [];
+        $stmt = $this->db->prepare(
+            "SELECT ltb.MaBaiHoc, GROUP_CONCAT(lt.TenLoTrinh ORDER BY lt.ThuTu SEPARATOR ', ') AS TenLoTrinh
+               FROM lo_trinh_bai_hoc ltb
+               JOIN lo_trinh lt ON lt.MaLoTrinh = ltb.MaLoTrinh
+              WHERE ltb.MaLoTrinh <> ?
+              GROUP BY ltb.MaBaiHoc"
+        );
+        $stmt->execute([$truMaLoTrinh]);
+        $map = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $map[(int)$row['MaBaiHoc']] = $row['TenLoTrinh'];
+        }
+        return $map;
+    }
+
+    /** Mã lộ trình đầu tiên bài học đang thuộc về (null nếu chưa thuộc lộ trình nào). */
+    public function getMaLoTrinhCuaBaiHoc(int $maBaiHoc): ?int {
+        if (!$this->db) return null;
+        $stmt = $this->db->prepare(
+            "SELECT MaLoTrinh FROM lo_trinh_bai_hoc WHERE MaBaiHoc = ? ORDER BY MaLoTrinh ASC LIMIT 1"
+        );
+        $stmt->execute([$maBaiHoc]);
+        $val = $stmt->fetchColumn();
+        return $val === false ? null : (int)$val;
+    }
+
+    /** Gỡ bài học khỏi mọi lộ trình (dùng khi lưu form Bài học). */
+    public function goBaiHocKhoiMoiLoTrinh(int $maBaiHoc): bool {
+        if (!$this->db) return false;
+        $stmt = $this->db->prepare("DELETE FROM lo_trinh_bai_hoc WHERE MaBaiHoc = ?");
+        return $stmt->execute([$maBaiHoc]);
+    }
+
+    /** Gắn một bài học vào lộ trình (bỏ qua nếu đã gắn), thứ tự xếp cuối danh sách. */
+    public function ganMotBaiHoc(int $maLoTrinh, int $maBaiHoc): bool {
+        if (!$this->db) return false;
+        $stmt = $this->db->prepare(
+            "INSERT IGNORE INTO lo_trinh_bai_hoc (MaLoTrinh, MaBaiHoc, ThuTu)
+             VALUES (?, ?, (SELECT COALESCE(MAX(ThuTu), 0) + 1 FROM lo_trinh_bai_hoc ltb WHERE ltb.MaLoTrinh = ?))"
+        );
+        return $stmt->execute([$maLoTrinh, $maBaiHoc, $maLoTrinh]);
+    }
 }

@@ -911,3 +911,7 @@ a.admin-overview-box-link:hover { border-color:var(--primary-blue); box-shadow:v
 .cau-hoi-label { display:inline-block; white-space:nowrap; padding:3px 10px; border-radius:6px; font-size:0.85rem; font-weight:600; }
 .cau-hoi-du { background:#DCFCE7; color:#15803D; }
 .cau-hoi-thieu { background:#FEE2E2; color:#B91C1C; }
+
+.admin-action-xoa-cach { margin-left:10px; }
+.admin-checkbox-list-2cot { grid-template-columns:1fr 1fr; }
+@media (max-width:760px) { .admin-checkbox-list-2cot { grid-template-columns:1fr; } }

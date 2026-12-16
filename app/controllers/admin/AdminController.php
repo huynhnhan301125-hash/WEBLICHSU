@@ -145,6 +145,7 @@ class AdminController extends Controller {
             'lo_trinh'        => $loTrinh,
             'bai_hoc'         => (new BaiHoc())->getAll(),
             'bai_hoc_da_chon' => $loTrinh ? $ltModel->getBaiHocIds((int)$loTrinh['MaLoTrinh']) : [],
+            'lo_trinh_khac'   => $ltModel->getTenLoTrinhKhacTheoBaiHoc($loTrinh ? (int)$loTrinh['MaLoTrinh'] : 0),
         ]));
     }
 
@@ -159,7 +160,15 @@ class AdminController extends Controller {
         $baiHocIds = array_map('intval', $_POST['bai_hoc'] ?? []);
 
         if ($ten === '') {
-            $this->backWithError('/admin/lo-trinh' . ($id ? "/$id/sua" : '/them'));
+            $ltModel = new LoTrinh();
+            $this->render('admin/lo-trinh-form', array_merge($this->frameData('lo-trinh'), [
+                'pageTitle'       => ($id ? 'Sửa lộ trình' : 'Thêm lộ trình') . ' — Admin',
+                'lo_trinh'        => ['MaLoTrinh' => $id, 'TenLoTrinh' => $ten, 'MoTa' => $moTa, 'KhoiLop' => $khoiLop, 'ThuTu' => $thuTu],
+                'bai_hoc'         => (new BaiHoc())->getAll(),
+                'bai_hoc_da_chon' => $baiHocIds,
+                'lo_trinh_khac'   => $ltModel->getTenLoTrinhKhacTheoBaiHoc($id),
+                'flashError'      => 'Vui lòng nhập tên lộ trình.',
+            ]));
             return;
         }
         $ltModel = new LoTrinh();
@@ -200,9 +209,13 @@ class AdminController extends Controller {
             $this->backWithError('/admin/bai-hoc', 'notfound');
             return;
         }
+        $ltModel = new LoTrinh();
         $this->render('admin/bai-hoc-form', array_merge($this->frameData('bai-hoc'), [
-            'pageTitle' => ($baiHoc ? 'Sửa bài học' : 'Thêm bài học') . ' — Admin',
-            'bai_hoc'   => $baiHoc,
+            'pageTitle'        => ($baiHoc ? 'Sửa bài học' : 'Thêm bài học') . ' — Admin',
+            'bai_hoc'          => $baiHoc,
+            'lo_trinh'         => $ltModel->getAll(),
+            'ma_lo_trinh_chon' => $baiHoc ? $ltModel->getMaLoTrinhCuaBaiHoc((int)$baiHoc['MaBaiHoc']) : null,
+            'thu_tu_tiep_theo' => (new BaiHoc())->getThuTuTiepTheo(),
         ]));
     }
 
@@ -212,21 +225,40 @@ class AdminController extends Controller {
         $id      = (int)($_POST['ma_bai_hoc'] ?? 0);
         $tieuDe  = trim($_POST['tieu_de'] ?? '');
         $moTa    = trim($_POST['mo_ta'] ?? '') ?: null;
-        $khoiLop = $_POST['khoi_lop'] ?? '10';
-        $thuTu   = max(1, (int)($_POST['thu_tu'] ?? 1));
+        $khoiLop    = $_POST['khoi_lop'] ?? '10';
+        $thuTu      = max(1, (int)($_POST['thu_tu'] ?? 1));
+        $maLoTrinh  = (int)($_POST['ma_lo_trinh'] ?? 0);
 
         if ($tieuDe === '') {
-            $this->backWithError('/admin/bai-hoc' . ($id ? "/$id/sua" : '/them'));
+            $ltModel = new LoTrinh();
+            $this->render('admin/bai-hoc-form', array_merge($this->frameData('bai-hoc'), [
+                'pageTitle'        => ($id ? 'Sửa bài học' : 'Thêm bài học') . ' — Admin',
+                'bai_hoc'          => ['MaBaiHoc' => $id, 'TieuDe' => $tieuDe, 'MoTa' => $moTa, 'KhoiLop' => $khoiLop, 'ThuTu' => $thuTu],
+                'lo_trinh'         => $ltModel->getAll(),
+                'ma_lo_trinh_chon' => $maLoTrinh ?: null,
+                'thu_tu_tiep_theo' => $thuTu,
+                'flashError'       => 'Vui lòng nhập tiêu đề bài học.',
+            ]));
             return;
         }
         $bhModel = new BaiHoc();
         if ($id > 0) {
             $bhModel->update($id, $tieuDe, $moTa, $khoiLop, $thuTu);
-            $this->backTo('/admin/bai-hoc', 'updated');
+            $maBaiHoc = $id;
+            $msg = 'updated';
         } else {
-            $bhModel->create($tieuDe, $moTa, $khoiLop, $thuTu);
-            $this->backTo('/admin/bai-hoc', 'created');
+            $maBaiHoc = $bhModel->create($tieuDe, $moTa, $khoiLop, $thuTu);
+            $msg = 'created';
         }
+        // Lưu lộ trình giống form Lộ trình: gỡ khỏi mọi lộ trình rồi gắn vào lộ trình đã chọn
+        if ($maBaiHoc > 0) {
+            $ltModel = new LoTrinh();
+            $ltModel->goBaiHocKhoiMoiLoTrinh($maBaiHoc);
+            if ($maLoTrinh > 0) {
+                $ltModel->ganMotBaiHoc($maLoTrinh, $maBaiHoc);
+            }
+        }
+        $this->backTo('/admin/bai-hoc', $msg);
     }
 
     /** Danh sách video của một bài học. */
@@ -274,8 +306,31 @@ class AdminController extends Controller {
         $thuTu     = max(1, (int)($_POST['thu_tu'] ?? 1));
         $trangThai = $_POST['trang_thai'] ?? 'active';
 
-        if ($maBaiHoc <= 0 || $tieuDe === '' || $duongDan === '') {
-            $this->backWithError("/admin/bai-hoc/$maBaiHoc/video");
+        $loi = null;
+        if ($tieuDe === '') {
+            $loi = 'Vui lòng nhập tiêu đề video.';
+        } elseif ($duongDan === '') {
+            $loi = 'Vui lòng nhập đường dẫn video.';
+        } elseif ($loaiNguon === 'youtube' && !preg_match('#(youtube\.com/|youtu\.be/)#i', $duongDan)) {
+            $loi = 'Loại nguồn đang chọn là YouTube nhưng đường dẫn không phải link YouTube (youtube.com hoặc youtu.be).';
+        } elseif ($loaiNguon === 'google_drive' && stripos($duongDan, 'drive.google.com') === false) {
+            $loi = 'Loại nguồn đang chọn là Google Drive nhưng đường dẫn không phải link drive.google.com.';
+        } elseif ($loaiNguon === 'upload' && preg_match('#^https?://#i', $duongDan)) {
+            $loi = 'Loại nguồn "File tải lên" cần đường dẫn file trên máy chủ, không phải link http/https. Nếu là link YouTube hoặc Google Drive, hãy đổi Loại nguồn tương ứng.';
+        }
+        if ($maBaiHoc <= 0) {
+            $this->backWithError('/admin/bai-hoc', 'notfound');
+            return;
+        }
+        if ($loi !== null) {
+            $this->render('admin/video-form', array_merge($this->frameData('bai-hoc'), [
+                'pageTitle'  => ($maVideo ? 'Sửa video' : 'Thêm video') . ' — Admin',
+                'bai_hoc'    => (new BaiHoc())->getById($maBaiHoc),
+                'video'      => ['MaVideo' => $maVideo, 'TieuDe' => $tieuDe, 'MoTa' => $moTa,
+                                 'LoaiNguon' => $loaiNguon, 'DuongDan' => $duongDan,
+                                 'ThuTu' => $thuTu, 'TrangThai' => $trangThai],
+                'flashError' => $loi,
+            ]));
             return;
         }
         $bhModel = new BaiHoc();
@@ -326,14 +381,31 @@ class AdminController extends Controller {
             'TenDe'           => trim($_POST['ten_de'] ?? ''),
             'LoaiDe'          => trim($_POST['loai_de'] ?? 'TracNghiem') ?: 'TracNghiem',
             'MaBaiHoc'        => !empty($_POST['ma_bai_hoc']) ? (int)$_POST['ma_bai_hoc'] : null,
-            'SoCauHoi'        => max(1, (int)($_POST['so_cau_hoi'] ?? 10)),
-            'ThoiGianGioiHan' => max(1, (int)($_POST['thoi_gian_gioi_han'] ?? 15)),
+            'SoCauHoi'        => (int)($_POST['so_cau_hoi'] ?? 10),
+            'ThoiGianGioiHan' => (int)($_POST['thoi_gian_gioi_han'] ?? 15),
             'DiemDat'         => (float)($_POST['diem_dat'] ?? 5),
             'HienThiBXH'      => !empty($_POST['hien_thi_bxh']) ? 1 : 0,
             'SoViTriBXH'      => max(1, min(100, (int)($_POST['so_vi_tri_bxh'] ?? 10))),
         ];
+        $loi = null;
         if ($data['TenDe'] === '') {
-            $this->backWithError('/admin/de-thi' . ($id ? "/$id/sua" : '/them'));
+            $loi = 'Vui lòng nhập tên đề.';
+        } elseif ($data['LoaiDe'] === 'TracNghiem' && empty($data['MaBaiHoc'])) {
+            $loi = 'Đề loại "Trắc nghiệm theo bài học" bắt buộc chọn bài học gắn kèm.';
+        } elseif ($data['SoCauHoi'] <= 0) {
+            $loi = 'Số câu mỗi lượt thi phải lớn hơn 0.';
+        } elseif ($data['ThoiGianGioiHan'] <= 0) {
+            $loi = 'Thời gian làm bài phải lớn hơn 0 phút.';
+        } elseif ($data['DiemDat'] < 0 || $data['DiemDat'] > 10) {
+            $loi = 'Điểm đạt phải nằm trong khoảng từ 0 đến 10.';
+        }
+        if ($loi !== null) {
+            $this->render('admin/de-form', array_merge($this->frameData('de-thi'), [
+                'pageTitle'  => ($id ? 'Sửa đề trắc nghiệm' : 'Thêm đề trắc nghiệm') . ' — Admin',
+                'de'         => array_merge($data, ['MaDe' => $id]),
+                'bai_hoc'    => (new BaiHoc())->getAll(),
+                'flashError' => $loi,
+            ]));
             return;
         }
         $deModel = new DeTracNghiem();
@@ -341,8 +413,9 @@ class AdminController extends Controller {
             $deModel->update($id, $data);
             $this->backTo('/admin/de-thi', 'updated');
         } else {
-            $deModel->create($data);
-            $this->backTo('/admin/de-thi', 'created');
+            $newId = $deModel->create($data);
+            // Thêm đề xong chuyển sang trang thêm câu hỏi cho đề vừa tạo
+            $this->backTo($newId > 0 ? "/admin/de-thi/$newId/cau-hoi/them" : '/admin/de-thi', 'created');
         }
     }
 

@@ -21,7 +21,7 @@ $nguonLabel = ['youtube' => 'YouTube', 'google_drive' => 'Google Drive', 'upload
                     <th>Đường dẫn</th>
                     <th class="admin-cell-center" style="width:90px;">Thứ tự</th>
                     <th style="width:120px;">Trạng thái</th>
-                    <th style="width:130px;">Hành động</th>
+                    <th style="width:170px;">Hành động</th>
                 </tr>
             </thead>
             <tbody>
@@ -30,7 +30,10 @@ $nguonLabel = ['youtube' => 'YouTube', 'google_drive' => 'Google Drive', 'upload
                     <td class="admin-cell-id">#<?= (int)$v['MaVideo'] ?></td>
                     <td class="admin-cell-title"><?= e($v['TieuDe']) ?></td>
                     <td><span class="badge-pill badge-purple"><?= e($nguonLabel[$v['LoaiNguon']] ?? $v['LoaiNguon']) ?></span></td>
-                    <td class="admin-cell-sub" style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><?= e($v['DuongDan']) ?></td>
+                    <td class="admin-cell-sub" style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                        <a href="<?= e(preg_match('#^https?://#i', $v['DuongDan']) ? $v['DuongDan'] : BASE_URL . '/' . ltrim($v['DuongDan'], '/')) ?>"
+                           target="_blank" rel="noopener" title="<?= e($v['DuongDan']) ?>"><?= e($v['DuongDan']) ?></a>
+                    </td>
                     <td class="admin-cell-center"><?= (int)$v['ThuTu'] ?></td>
                     <td>
                         <?php if (($v['TrangThai'] ?? 'active') === 'active'): ?>
@@ -41,8 +44,8 @@ $nguonLabel = ['youtube' => 'YouTube', 'google_drive' => 'Google Drive', 'upload
                     </td>
                     <td>
                         <div class="admin-actions">
-                            <a class="admin-action-link" href="<?= BASE_URL ?>/admin/bai-hoc/<?= (int)$bai_hoc['MaBaiHoc'] ?>/video/<?= (int)$v['MaVideo'] ?>/sua<?= $partialQuery ?>">Sửa</a>
-                            <a class="admin-action-link admin-action-danger" href="<?= BASE_URL ?>/admin/bai-hoc/<?= (int)$bai_hoc['MaBaiHoc'] ?>/video/<?= (int)$v['MaVideo'] ?>/xoa<?= $partialQuery ?>">Xóa</a>
+                            <a class="admin-action-btn admin-action-sua" href="<?= BASE_URL ?>/admin/bai-hoc/<?= (int)$bai_hoc['MaBaiHoc'] ?>/video/<?= (int)$v['MaVideo'] ?>/sua<?= $partialQuery ?>">Sửa</a>
+                            <a class="admin-action-btn admin-action-xoa" href="<?= BASE_URL ?>/admin/bai-hoc/<?= (int)$bai_hoc['MaBaiHoc'] ?>/video/<?= (int)$v['MaVideo'] ?>/xoa<?= $partialQuery ?>">Xóa</a>
                         </div>
                     </td>
                 </tr>

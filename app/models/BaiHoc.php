@@ -170,4 +170,10 @@ class BaiHoc {
         return $stmt->execute([$maVideo]);
     }
 
+
+    /** Số thứ tự hiển thị tiếp theo khi thêm bài học mới. */
+    public function getThuTuTiepTheo(): int {
+        if (!$this->db) return 1;
+        return (int)$this->db->query("SELECT COALESCE(MAX(ThuTu), 0) + 1 FROM bai_hoc")->fetchColumn();
+    }
 }
