@@ -876,3 +876,22 @@ a {
     .admin-sidebar { position:static; height:auto; border-right:none; border-bottom:1px solid var(--border-color); }
     .admin-content { padding:20px 16px; }
 }
+
+/* Sidebar + thanh trên kiểu khung mẫu (nền tối, mục chọn xanh dương) */
+.admin-topbar { background:#111827; border-bottom:none; backdrop-filter:none; }
+.admin-topbar-brand { color:#fff; }
+.admin-topbar-user { background:var(--primary-blue); color:#fff; }
+.admin-topbar .btn-outline-sm { background:#DC2626; border-color:#DC2626; color:#fff; }
+.admin-sidebar { background:#1F2430; border-right:none; padding:0; }
+.admin-side-link { border-radius:0; margin:0; padding:16px 22px; color:#E5E7EB; border-bottom:1px solid rgba(255,255,255,0.08); }
+.admin-side-link:hover { background:rgba(255,255,255,0.08); color:#fff; }
+.admin-side-link.active { background:var(--primary-blue); color:#fff; }
+.admin-side-divider { border-top:1px solid rgba(255,255,255,0.18); margin:0; }
+.admin-content { background:#F3F4F6; min-height:calc(100vh - 64px); }
+.admin-overview-grid { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+.admin-overview-box { background:#fff; border:1px solid var(--border-color); border-radius:10px; overflow:hidden; }
+.admin-overview-box-title { font-size:1rem; font-weight:700; padding:14px 20px; background:#F9FAFB; border-bottom:1px solid var(--border-color); }
+.admin-overview-box p { padding:9px 20px; color:var(--text-secondary); }
+.admin-overview-box p:first-of-type { padding-top:16px; }
+.admin-overview-box p:last-child { padding-bottom:18px; }
+@media (max-width:860px) { .admin-overview-grid { grid-template-columns:1fr; } }

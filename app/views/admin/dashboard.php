@@ -1,11 +1,12 @@
 <?php
 $sectionTitle = 'Trang tổng quan';
 require APP_ROOT . '/views/admin/_frame_top.php';
+$tk = $thong_ke;
 ?>
 
 <!-- Thông tin tài khoản -->
-<div class="feature-card admin-info-card">
-    <h2 class="admin-info-card-title">Thông tin tài khoản</h2>
+<div class="admin-overview-box" style="margin-bottom:22px;">
+    <h2 class="admin-overview-box-title">Thông tin tài khoản</h2>
     <?php if (!empty($tai_khoan)): ?>
     <p>Họ tên: <strong><?= e($tai_khoan['HoTen']) ?></strong></p>
     <p>Tên đăng nhập: <strong><?= e($tai_khoan['TenDangNhap']) ?></strong></p>
@@ -15,35 +16,43 @@ require APP_ROOT . '/views/admin/_frame_top.php';
     <?php endif; ?>
 </div>
 
-<!-- Thẻ thống kê (kiểu thẻ của giao diện học viên) -->
-<div class="stats-grid admin-stats-grid">
-    <div class="stat-card">
-        <div class="stat-number" style="color:#2563EB;"><?= number_format($so_lo_trinh) ?></div>
-        <div class="stat-label">Lộ trình học tập</div>
+<!-- Các ô thống kê chia 2 cột như trang tổng quan mẫu -->
+<div class="admin-overview-grid">
+    <div class="admin-overview-box">
+        <h2 class="admin-overview-box-title">Bài học</h2>
+        <p>Số lượng: <strong><?= number_format($tk['bai_hoc']['tong']) ?></strong></p>
+        <p>Có video đang bật: <strong><?= number_format($tk['bai_hoc']['co_video']) ?></strong></p>
+        <p>Chưa có video: <strong><?= number_format($tk['bai_hoc']['chua_video']) ?></strong></p>
     </div>
-    <div class="stat-card">
-        <div class="stat-number" style="color:#7C3AED;"><?= number_format($so_bai_hoc) ?></div>
-        <div class="stat-label">Bài học &amp; Video</div>
+    <div class="admin-overview-box">
+        <h2 class="admin-overview-box-title">Đề trắc nghiệm</h2>
+        <p>Số lượng: <strong><?= number_format($tk['de_thi']['tong']) ?></strong></p>
+        <p>Đang hiển thị bảng xếp hạng: <strong><?= number_format($tk['de_thi']['hien_bxh']) ?></strong></p>
+        <p>Đã ẩn bảng xếp hạng: <strong><?= number_format($tk['de_thi']['an_bxh']) ?></strong></p>
     </div>
-    <div class="stat-card stat-amber">
-        <div class="stat-number" style="color:#F59E0B;"><?= number_format($so_de) ?></div>
-        <div class="stat-label">Đề trắc nghiệm</div>
+    <div class="admin-overview-box">
+        <h2 class="admin-overview-box-title">Tài khoản admin</h2>
+        <p>Số lượng: <strong><?= number_format($tk['admin']['tong']) ?></strong></p>
+        <p>Hoạt động: <strong><?= number_format($tk['admin']['hoat_dong']) ?></strong></p>
+        <p>Dừng hoạt động: <strong><?= number_format($tk['admin']['dung']) ?></strong></p>
     </div>
-    <div class="stat-card">
-        <div class="stat-number" style="color:#EC4899;"><?= number_format($so_cau_hoi) ?></div>
-        <div class="stat-label">Câu hỏi trắc nghiệm</div>
+    <div class="admin-overview-box">
+        <h2 class="admin-overview-box-title">Tài khoản học viên</h2>
+        <p>Số lượng: <strong><?= number_format($tk['hoc_vien']['tong']) ?></strong></p>
+        <p>Hoạt động: <strong><?= number_format($tk['hoc_vien']['hoat_dong']) ?></strong></p>
+        <p>Dừng hoạt động: <strong><?= number_format($tk['hoc_vien']['dung']) ?></strong></p>
     </div>
-    <div class="stat-card stat-cyan">
-        <div class="stat-number" style="color:#06B6D4;"><?= number_format($so_hoc_vien) ?></div>
-        <div class="stat-label">Học viên tham gia</div>
+    <div class="admin-overview-box">
+        <h2 class="admin-overview-box-title">Tài khoản giáo viên</h2>
+        <p>Số lượng: <strong><?= number_format($tk['giao_vien']['tong']) ?></strong></p>
+        <p>Hoạt động: <strong><?= number_format($tk['giao_vien']['hoat_dong']) ?></strong></p>
+        <p>Dừng hoạt động: <strong><?= number_format($tk['giao_vien']['dung']) ?></strong></p>
     </div>
-    <div class="stat-card">
-        <div class="stat-number" style="color:#10B981;"><?= number_format($so_giao_vien) ?></div>
-        <div class="stat-label">Giáo viên</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-number" style="color:#6366F1;"><?= number_format($so_nhom) ?></div>
-        <div class="stat-label">Nhóm học tập</div>
+    <div class="admin-overview-box">
+        <h2 class="admin-overview-box-title">Nhóm học tập</h2>
+        <p>Số lượng: <strong><?= number_format($tk['nhom']['tong']) ?></strong></p>
+        <p>Đang hoạt động: <strong><?= number_format($tk['nhom']['hoat_dong']) ?></strong></p>
+        <p>Đã đóng: <strong><?= number_format($tk['nhom']['dung']) ?></strong></p>
     </div>
 </div>
 

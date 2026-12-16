@@ -76,17 +76,35 @@ class AdminController extends Controller {
 
 
         $currentUser = Auth::getCurrentUser();
+
+        // Thống kê chia ô kiểu trang tổng quan mẫu
+        $dsBaiHoc = $bhModel->getAll();
+        $baiCoVideo = count(array_filter($dsBaiHoc, fn($b) => (int)($b['SoVideo'] ?? 0) > 0));
+        $dsDe = $deModel->getAll();
+        $deHienBXH = count(array_filter($dsDe, fn($d) => (int)($d['HienThiBXH'] ?? 0) === 1));
+        $dsTaiKhoan = $tkModel->getAllAdmin();
+        $demTaiKhoan = function (string $vaiTro) use ($dsTaiKhoan): array {
+            $ds = array_filter($dsTaiKhoan, fn($t) => $t['VaiTro'] === $vaiTro);
+            $hoatDong = count(array_filter($ds, fn($t) => $t['TrangThai'] === 'active'));
+            return ['tong' => count($ds), 'hoat_dong' => $hoatDong, 'dung' => count($ds) - $hoatDong];
+        };
+        $dsNhom = $nhModel->getAllAdmin();
+        $nhomHoatDong = count(array_filter($dsNhom, fn($n) => $n['TrangThai'] === 'active'));
+
         $this->render('admin/dashboard', [
             'pageTitle'    => 'Quản trị hệ thống — Sử Việt',
             'currentUser'  => $currentUser,
             'tai_khoan'    => $tkModel->findById((int)$currentUser['id']),
             'so_lo_trinh'  => $ltModel->countAll(),
-            'so_bai_hoc'   => $bhModel->countAll(),
             'so_cau_hoi'   => $deModel->countCauHoi(),
-            'so_de'        => $deModel->countAll(),
-            'so_hoc_vien'  => $tkModel->countStudents(),
-            'so_giao_vien'=> $tkModel->countByRole('giaovien'),
-            'so_nhom'      => $nhModel->countAll(),
+            'thong_ke'     => [
+                'bai_hoc'   => ['tong' => count($dsBaiHoc), 'co_video' => $baiCoVideo, 'chua_video' => count($dsBaiHoc) - $baiCoVideo],
+                'de_thi'    => ['tong' => count($dsDe), 'hien_bxh' => $deHienBXH, 'an_bxh' => count($dsDe) - $deHienBXH],
+                'admin'     => $demTaiKhoan('admin'),
+                'giao_vien' => $demTaiKhoan('giaovien'),
+                'hoc_vien'  => $demTaiKhoan('hocvien'),
+                'nhom'      => ['tong' => count($dsNhom), 'hoat_dong' => $nhomHoatDong, 'dung' => count($dsNhom) - $nhomHoatDong],
+            ],
             'activeAdminTab' => 'tong-quan',
             'isHomePage'   => false,
         ]);
