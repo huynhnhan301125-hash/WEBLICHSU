@@ -1,8 +1,6 @@
 <?php
 /**
- * ĐIỂM VÀO DUY NHẤT — FRONT CONTROLLER
- * Chỉ thư mục public/ này được phép truy cập từ trình duyệt.
- * DocumentRoot của VirtualHost phải trỏ vào thư mục này.
+ * Front Controller — điểm vào duy nhất tiếp nhận và điều hướng mọi request của ứng dụng.
  */
 
 define('APP_ROOT', dirname(__DIR__) . '/app');
@@ -42,6 +40,9 @@ $router->get('/hoc-vien/tu-dong-nop',       'StudentController', 'tuDongNop');
 $router->get('/hoc-vien/ket-qua',           'StudentController', 'ketQua');
 $router->get('/hoc-vien/on-cau-sai/(\d+)',  'StudentController', 'onCauSai');
 $router->get('/hoc-vien/bang-xep-hang',     'StudentController', 'bangXepHang');
+$router->get('/hoc-vien/nhom/(\d+)',        'StudentController', 'xemNhom');
+$router->post('/hoc-vien/nhom/tham-gia',    'StudentController', 'thamGiaNhom');
+$router->post('/hoc-vien/nhom/roi',         'StudentController', 'roiNhom');
 
 // ── 4. Phân hệ Quản trị viên (Admin) ─────────────────────────────────────────
 $router->get('/admin',               'AdminController', 'dashboard');

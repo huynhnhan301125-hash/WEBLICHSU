@@ -61,7 +61,9 @@ require_once APP_ROOT . '/views/layouts/header.php';
             <?php if (!empty($bxh)): ?>
                 <section class="exam-room-bxh-section" style="margin-top:40px;">
                     <div class="section-title-bar exam-room-bxh-header" style="margin-bottom:16px;">
-                        <h3 class="section-title">Top học viên đạt điểm cao nhất đề này</h3>
+                        <h3 class="section-title">
+                            <?= !empty($nhom_id) ? 'Top học viên trong nhóm đạt điểm cao nhất' : 'Top học viên đạt điểm cao nhất đề này' ?>
+                        </h3>
                         <a href="<?= BASE_URL ?>/hoc-vien/bang-xep-hang?de=<?= (int)$de['MaDe'] ?>" class="pill-cta exam-room-bxh-link">Xem đầy đủ →</a>
                     </div>
                     <div class="feature-card table-wrap exam-room-bxh-card" style="padding:0;">

@@ -7,6 +7,8 @@
         $diemDat = (float)($luot['DiemDat'] ?? 5.0);
         $passed  = $diem >= $diemDat;
         $tongSai = (int)($so_sai ?? 0) + (int)($so_bo_trong ?? 0);
+        $nhomId  = (int)($nhom_id ?? 0);
+        $nhomQs  = $nhomId > 0 ? ('?nhom=' . $nhomId) : '';
         ?>
 
         <!-- Thẻ tổng quan điểm số -->
@@ -36,17 +38,22 @@
             </div>
 
             <div class="result-actions" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-                <a href="<?= BASE_URL ?>/hoc-vien/phong-thi/<?= (int)$luot['MaDe'] ?>" class="btn btn-primary-lg result-retry-btn" style="padding:12px 22px;font-size:0.95rem;">
+                <a href="<?= BASE_URL ?>/hoc-vien/phong-thi/<?= (int)$luot['MaDe'] ?><?= e($nhomQs) ?>" class="btn btn-primary-lg result-retry-btn" style="padding:12px 22px;font-size:0.95rem;">
                     Làm lại bài thi này
                 </a>
                 <?php if ($tongSai > 0): ?>
-                    <a href="<?= BASE_URL ?>/hoc-vien/on-cau-sai/<?= (int)$luot['MaLuotLam'] ?>" class="btn result-review-wrong-btn" style="background:#FEE2E2;color:#DC2626;padding:12px 22px;font-size:0.95rem;">
+                    <a href="<?= BASE_URL ?>/hoc-vien/on-cau-sai/<?= (int)$luot['MaLuotLam'] ?><?= e($nhomQs) ?>" class="btn result-review-wrong-btn" style="background:#FEE2E2;color:#DC2626;padding:12px 22px;font-size:0.95rem;">
                         Ôn lại <?= $tongSai ?> câu chưa đúng
                     </a>
                 <?php endif; ?>
                 <a href="<?= BASE_URL ?>/hoc-vien/bang-xep-hang?de=<?= (int)$luot['MaDe'] ?>" class="btn btn-outline-sm result-bxh-btn" style="padding:12px 18px;">
                     Bảng xếp hạng
                 </a>
+                <?php if ($nhomId > 0): ?>
+                    <a href="<?= BASE_URL ?>/hoc-vien/nhom/<?= $nhomId ?>" class="btn btn-secondary-lg result-group-btn" style="padding:12px 22px;font-size:0.95rem;">
+                        Về Nhóm học tập
+                    </a>
+                <?php endif; ?>
                 <a href="<?= BASE_URL ?>/hoc-vien" class="btn btn-secondary-lg result-dashboard-btn" style="padding:12px 22px;font-size:0.95rem;">
                     Về Bảng học tập
                 </a>

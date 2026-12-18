@@ -1,10 +1,16 @@
 <?php require_once APP_ROOT . '/views/layouts/header.php'; ?>
 
+<?php
+$nhomId       = (int)($nhom_id ?? 0);
+$backUrl      = $nhomId > 0 ? (BASE_URL . '/hoc-vien/nhom/' . $nhomId) : (BASE_URL . '/hoc-vien');
+$backLabel    = $nhomId > 0 ? '← Quay lại Nhóm học tập' : '← Quay lại Bảng học tập';
+$nhomQueryStr = $nhomId > 0 ? ('?nhom=' . $nhomId) : '';
+?>
 <main class="section-block lesson-detail-page">
     <div class="container">
         <div class="lesson-detail-back-wrap" style="margin-bottom:20px;">
-            <a href="<?= BASE_URL ?>/hoc-vien" class="lesson-detail-back-link" style="color:var(--primary-blue);font-weight:600;display:inline-flex;align-items:center;gap:6px;">
-                ← Quay lại Bảng học tập
+            <a href="<?= e($backUrl) ?>" class="lesson-detail-back-link" style="color:var(--primary-blue);font-weight:600;display:inline-flex;align-items:center;gap:6px;">
+                <?= e($backLabel) ?>
             </a>
         </div>
 
@@ -111,7 +117,7 @@
                                             Kho câu hỏi chưa đủ (<?= (int)($de['SoCauHienCo'] ?? 0) ?>/<?= (int)$de['SoCauHoi'] ?>)
                                         </span>
                                     <?php else: ?>
-                                        <a href="<?= BASE_URL ?>/hoc-vien/phong-thi/<?= (int)$de['MaDe'] ?>" class="btn btn-primary-lg lesson-exam-start-btn" style="width:100%;">
+                                        <a href="<?= BASE_URL ?>/hoc-vien/phong-thi/<?= (int)$de['MaDe'] ?><?= e($nhomQueryStr) ?>" class="btn btn-primary-lg lesson-exam-start-btn" style="width:100%;">
                                             Bắt đầu làm bài thi →
                                         </a>
                                     <?php endif; ?>

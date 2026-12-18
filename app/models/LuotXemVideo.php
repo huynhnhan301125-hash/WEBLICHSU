@@ -20,6 +20,18 @@ class LuotXemVideo {
     }
 
     /**
+     * Lấy toàn bộ mã video mà học viên đã từng xác nhận xem.
+     */
+    public function getAllWatchedVideoIds(int $maTaiKhoan): array {
+        if (!$this->db) return [];
+        $stmt = $this->db->prepare(
+            "SELECT DISTINCT MaVideo FROM luot_xem_video WHERE MaTaiKhoan = ?"
+        );
+        $stmt->execute([$maTaiKhoan]);
+        return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    /**
      * Lấy danh sách mã video thuộc bài học mà học viên đã xác nhận xem.
      */
     public function getWatchedVideoIds(int $maTaiKhoan, int $maBaiHoc): array {

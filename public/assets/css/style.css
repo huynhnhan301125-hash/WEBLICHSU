@@ -10,7 +10,7 @@
     --text-muted: #64748B;
     --border-color: #E2E8F0;
 
-    /* Màu thương hiệu & Mã màu phân loại kỹ năng (Color-coding) */
+    /* Màu thương hiệu & Bảng màu nhấn giao diện */
     --primary-blue: #2563EB;
     --primary-blue-hover: #1D4ED8;
     --primary-blue-soft: #EFF6FF;
@@ -758,6 +758,7 @@ a {
 #dash-tab-lo-trinh:checked ~ .tabs-nav .tab-label-lo-trinh,
 #dash-tab-tat-ca:checked ~ .tabs-nav .tab-label-tat-ca,
 #dash-tab-de-thi:checked ~ .tabs-nav .tab-label-de-thi,
+#dash-tab-nhom-hoc:checked ~ .tabs-nav .tab-label-nhom-hoc,
 #dash-tab-lich-su:checked ~ .tabs-nav .tab-label-lich-su,
 #rf-all:checked ~ .result-review-filters .rf-label-all,
 #rf-correct:checked ~ .result-review-filters .rf-label-correct,
@@ -770,6 +771,7 @@ a {
 #dash-tab-lo-trinh:checked ~ .dash-tab-panels .dash-panel-lo-trinh,
 #dash-tab-tat-ca:checked ~ .dash-tab-panels .dash-panel-tat-ca,
 #dash-tab-de-thi:checked ~ .dash-tab-panels .dash-panel-de-thi,
+#dash-tab-nhom-hoc:checked ~ .dash-tab-panels .dash-panel-nhom-hoc,
 #dash-tab-lich-su:checked ~ .dash-tab-panels .dash-panel-lich-su {
     display: block;
 }

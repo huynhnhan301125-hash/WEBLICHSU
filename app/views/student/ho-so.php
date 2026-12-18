@@ -31,7 +31,15 @@
                 <div class="feature-card-header profile-info-header">
                     <strong class="profile-card-title" style="font-size:1.1rem;">Thông tin tài khoản</strong>
                     <span class="badge-pill badge-blue profile-role-badge">
-                        <?= ($tai_khoan['VaiTro'] ?? 'hocvien') === 'admin' ? 'Quản trị viên' : 'Học viên' ?>
+                        <?php
+                        $roleLabel = 'Học viên';
+                        if (($tai_khoan['VaiTro'] ?? '') === 'admin') {
+                            $roleLabel = 'Quản trị viên';
+                        } elseif (($tai_khoan['VaiTro'] ?? '') === 'giaovien') {
+                            $roleLabel = 'Giáo viên';
+                        }
+                        echo $roleLabel;
+                        ?>
                     </span>
                 </div>
                 <div class="feature-card-body profile-info-body">

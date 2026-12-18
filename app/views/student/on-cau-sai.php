@@ -7,9 +7,14 @@
                 <h1 class="wrong-review-title" style="font-size:1.75rem;font-weight:800;margin-bottom:4px;">Ôn lại các câu làm sai</h1>
                 <p class="wrong-review-subtitle" style="color:var(--text-secondary);">Đề: <strong><?= e($luot['TenDe'] ?? '') ?></strong></p>
             </div>
+            <?php
+            $nhomId = (int)($nhom_id ?? 0);
+            $nhomQs = $nhomId > 0 ? ('?nhom=' . $nhomId) : '';
+            $nhomAndQs = $nhomId > 0 ? ('&nhom=' . $nhomId) : '';
+            ?>
             <div class="wrong-review-header-actions" style="display:flex;gap:10px;flex-wrap:wrap;">
-                <a href="<?= BASE_URL ?>/hoc-vien/ket-qua?luot=<?= (int)$luot['MaLuotLam'] ?>" class="btn btn-outline-sm wrong-review-back-btn">← Xem kết quả</a>
-                <a href="<?= BASE_URL ?>/hoc-vien/phong-thi/<?= (int)$luot['MaDe'] ?>" class="btn btn-primary-lg wrong-review-retry-btn" style="padding:9px 18px;font-size:0.9rem;">
+                <a href="<?= BASE_URL ?>/hoc-vien/ket-qua?luot=<?= (int)$luot['MaLuotLam'] ?><?= e($nhomAndQs) ?>" class="btn btn-outline-sm wrong-review-back-btn">← Xem kết quả</a>
+                <a href="<?= BASE_URL ?>/hoc-vien/phong-thi/<?= (int)$luot['MaDe'] ?><?= e($nhomQs) ?>" class="btn btn-primary-lg wrong-review-retry-btn" style="padding:9px 18px;font-size:0.9rem;">
                     Làm lại đề này
                 </a>
             </div>
