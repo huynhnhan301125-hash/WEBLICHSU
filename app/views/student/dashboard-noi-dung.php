@@ -65,7 +65,7 @@
                 Kho Đề trắc nghiệm (<?= count($danh_sach_de) ?>)
             </label>
             <label for="dash-tab-nhom-hoc" class="tab-link tab-label-nhom-hoc">
-                Nhóm của tôi (<?= count($nhom_hoc ?? []) ?>)
+                Nhóm của tôi (<?= count($nhom_hoc ?? []) + count($nhom_giao_vien ?? []) ?>)
             </label>
             <label for="dash-tab-lich-su" class="tab-link tab-label-lich-su">
                 Lịch sử làm bài (<?= count($lich_su) ?>)
@@ -132,6 +132,47 @@
                                 </div>
                             <?php endif; ?>
                         </div>
+                        <?php endforeach; ?>
+                        <?php foreach (($nhom_giao_vien ?? []) as $ngv): ?>
+                            <div class="feature-card group-card" style="padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+                                <div class="group-card-body">
+                                    <div class="group-card-badges" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                                        <span class="badge-pill badge-purple group-card-teacher">GV: <?= e($ngv['TenGiaoVien']) ?></span>
+                                        <span class="badge-pill badge-blue group-card-code">Mã: <?= e($ngv['MaThamGia']) ?></span>
+                                    </div>
+                                    <h3 class="group-card-title" style="font-size:1.15rem;font-weight:800;margin-bottom:8px;"><?= e($ngv['TenNhom']) ?></h3>
+                                    <?php if (!empty($ngv['MoTa'])): ?>
+                                        <p class="group-card-desc" style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:12px;">
+                                            <?= e($ngv['MoTa']) ?>
+                                        </p>
+                                    <?php endif; ?>
+                                    <div class="group-card-meta" style="font-size:0.85rem;color:var(--text-muted);">
+                                        <?= (int)($ngv['SoBaiHocGan'] ?? 0) ?> bài học
+                                        &nbsp;|&nbsp; <?= (int)($ngv['SoDeThiGan'] ?? 0) ?> đề kiểm tra
+                                        &nbsp;|&nbsp; <?= (int)($ngv['SoThanhVien'] ?? 0) ?> học viên
+                                    </div>
+                                    <?php if (!empty($ngv['bai_hoc_gan'])): ?>
+                                    <p style="margin-top:10px;">
+                                        <?php foreach ($ngv['bai_hoc_gan'] as $bh): ?>
+                                        <a class="badge-pill badge-blue" style="margin:2px;text-decoration:none;" href="<?= BASE_URL ?>/hoc-vien/bai-hoc/<?= (int)$bh['MaBaiHoc'] ?>"><?= e($bh['TieuDe']) ?></a>
+                                        <?php endforeach; ?>
+                                    </p>
+                                    <?php endif; ?>
+                                    <?php if (!empty($ngv['de_thi_gan'])): ?>
+                                    <p style="margin-top:6px;">
+                                        <?php foreach ($ngv['de_thi_gan'] as $de): ?>
+                                        <a class="badge-pill badge-purple" style="margin:2px;text-decoration:none;" href="<?= BASE_URL ?>/hoc-vien/phong-thi/<?= (int)$de['MaDe'] ?>"><?= e($de['TenDe']) ?></a>
+                                        <?php endforeach; ?>
+                                    </p>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="group-card-footer" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid var(--border-color);flex-wrap:wrap;">
+                                    <span style="font-size:0.8rem;color:var(--text-muted);">
+                                        Tham gia: <?= !empty($ngv['NgayThamGia']) ? date('d/m/Y', strtotime($ngv['NgayThamGia'])) : '—' ?>
+                                    </span>
+                                    <span class="badge-pill badge-green">Nhóm giáo viên</span>
+                                </div>
+                            </div>
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
@@ -261,7 +302,7 @@
                     </form>
                 </div>
 
-                <?php if (empty($nhom_hoc)): ?>
+                <?php if (empty($nhom_hoc) && empty($nhom_giao_vien)): ?>
                     <div class="feature-card groups-empty" style="padding:32px;text-align:center;color:var(--text-muted);">
                         Bạn chưa tham gia nhóm học tập nào. Hãy nhập mã nhóm từ giáo viên ở khung phía trên để bắt đầu.
                     </div>

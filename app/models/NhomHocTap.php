@@ -190,6 +190,31 @@ class NhomHocTap {
     }
 
     /** Kiểm tra một học viên đã thuộc nhóm hay chưa. */
+    // Nhóm giáo viên (SV-XXXX) mà học viên đã tham gia, để hiện chung
+    // ở tab "Nhóm của tôi" phía học viên.
+    public function getNhomCuaHocVien(int $maTaiKhoan): array {
+        if (!$this->db) return [];
+        $stmt = $this->db->prepare(
+            "SELECT n.*, tk.HoTen AS TenGiaoVien, tv.NgayThamGia,
+                    (SELECT COUNT(*) FROM nhom_hoc_tap_bai_hoc nb WHERE nb.MaNhom = n.MaNhom) AS SoBaiHocGan,
+                    (SELECT COUNT(*) FROM nhom_hoc_tap_de_thi nd WHERE nd.MaNhom = n.MaNhom) AS SoDeThiGan,
+                    (SELECT COUNT(*) FROM thanh_vien_nhom tv2 WHERE tv2.MaNhom = n.MaNhom) AS SoThanhVien
+             FROM thanh_vien_nhom tv
+             JOIN nhom_hoc_tap n ON n.MaNhom = tv.MaNhom
+             JOIN tai_khoan tk ON tk.MaTaiKhoan = n.MaGiaoVien
+             WHERE tv.MaTaiKhoan = ?
+             ORDER BY tv.NgayThamGia DESC"
+        );
+        $stmt->execute([$maTaiKhoan]);
+        $nhom = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($nhom as &$n) {
+            $n['bai_hoc_gan'] = $this->getAssignedBaiHoc((int)$n['MaNhom']);
+            $n['de_thi_gan']  = $this->getAssignedDeThi((int)$n['MaNhom']);
+        }
+        unset($n);
+        return $nhom;
+    }
+
     public function isMember(int $maNhom, int $maTaiKhoan): bool {
         if (!$this->db) return false;
         $stmt = $this->db->prepare(
