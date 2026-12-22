@@ -65,13 +65,12 @@ $nhomQueryStr = $nhomId > 0 ? ('?nhom=' . $nhomId) : '';
                                         Trình duyệt của bạn không hỗ trợ thẻ video HTML5.
                                     </video>
                                 <?php else: ?>
-                                    <div class="lesson-video-embed-wrap" style="position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:16px;box-shadow:var(--shadow-md);background:#000;">
+                                    <div class="lesson-video-embed-wrap" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:16px;box-shadow:var(--shadow-md);background:#000;">
                                         <iframe src="<?= e($player['src']) ?>"
                                                 class="lesson-video-iframe"
-                                                style="position:absolute;inset:0;width:100%;height:100%;border:none;display:block;"
+                                                style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;"
                                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                                 allowfullscreen
-                                                referrerpolicy="strict-origin-when-cross-origin"
                                                 loading="lazy">
                                         </iframe>
                                     </div>
