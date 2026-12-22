@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS `nhom_hoc_tap` (
     `MaGiaoVien` INT NOT NULL,
     `TrangThai` VARCHAR(20) NOT NULL DEFAULT 'active' COMMENT 'active hoặc closed',
     `NgayTao` DATETIME DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT `fk_nhom_giaovien` FOREIGN KEY (`MaGiaoVien`)
+    CONSTRAINT `fk_nht_giaovien` FOREIGN KEY (`MaGiaoVien`)
         REFERENCES `tai_khoan` (`MaTaiKhoan`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -46,9 +46,9 @@ CREATE TABLE IF NOT EXISTS `nhom_hoc_tap_bai_hoc` (
     `MaBaiHoc` INT NOT NULL,
     `NgayGan` DATETIME DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`MaNhom`, `MaBaiHoc`),
-    CONSTRAINT `fk_nbh_nhom` FOREIGN KEY (`MaNhom`)
+    CONSTRAINT `fk_nhtbh_nhom` FOREIGN KEY (`MaNhom`)
         REFERENCES `nhom_hoc_tap` (`MaNhom`) ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT `fk_nbh_baihoc` FOREIGN KEY (`MaBaiHoc`)
+    CONSTRAINT `fk_nhtbh_baihoc` FOREIGN KEY (`MaBaiHoc`)
         REFERENCES `bai_hoc` (`MaBaiHoc`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -58,9 +58,9 @@ CREATE TABLE IF NOT EXISTS `nhom_hoc_tap_de_thi` (
     `MaDe` INT NOT NULL,
     `NgayGan` DATETIME DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`MaNhom`, `MaDe`),
-    CONSTRAINT `fk_ndt_nhom` FOREIGN KEY (`MaNhom`)
+    CONSTRAINT `fk_nhtdt_nhom` FOREIGN KEY (`MaNhom`)
         REFERENCES `nhom_hoc_tap` (`MaNhom`) ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT `fk_ndt_de` FOREIGN KEY (`MaDe`)
+    CONSTRAINT `fk_nhtdt_de` FOREIGN KEY (`MaDe`)
         REFERENCES `de_trac_nghiem` (`MaDe`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
