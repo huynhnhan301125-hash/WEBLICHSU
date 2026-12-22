@@ -156,7 +156,8 @@
                                                     style="position:absolute;inset:0;width:100%;height:100%;border:none;display:block;"
                                                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                                     allowfullscreen
-                                                    loading="lazy">
+                                                    referrerpolicy="strict-origin-when-cross-origin"
+                                                loading="lazy">
                                             </iframe>
                                         </div>
                                     <?php endif; ?>
