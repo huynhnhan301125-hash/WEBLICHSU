@@ -133,24 +133,6 @@
                             <?php endif; ?>
                         </div>
                         <?php endforeach; ?>
-                                    </p>
-                                    <?php endif; ?>
-                                    <?php if (!empty($ngv['de_thi_gan'])): ?>
-                                    <p style="margin-top:6px;">
-                                        <?php foreach ($ngv['de_thi_gan'] as $de): ?>
-                                        <a class="badge-pill badge-purple" style="margin:2px;text-decoration:none;" href="<?= BASE_URL ?>/hoc-vien/phong-thi/<?= (int)$de['MaDe'] ?>"><?= e($de['TenDe']) ?></a>
-                                        <?php endforeach; ?>
-                                    </p>
-                                    <?php endif; ?>
-                                </div>
-                                <div class="group-card-footer" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid var(--border-color);flex-wrap:wrap;">
-                                    <span style="font-size:0.8rem;color:var(--text-muted);">
-                                        Tham gia: <?= !empty($ngv['NgayThamGia']) ? date('d/m/Y', strtotime($ngv['NgayThamGia'])) : '—' ?>
-                                    </span>
-                                    <span class="badge-pill badge-green">Nhóm giáo viên</span>
-                                </div>
-                            </div>
-                        <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
             </section>
@@ -324,9 +306,7 @@
                                     </div>
                                     <h3 class="group-card-title" style="font-size:1.15rem;font-weight:800;margin-bottom:8px;"><?= e($ngv['TenNhom']) ?></h3>
                                     <?php if (!empty($ngv['MoTa'])): ?>
-                                        <p class="group-card-desc" style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:12px;">
-                                            <?= e($ngv['MoTa']) ?>
-                                        </p>
+                                        <p class="group-card-desc" style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:12px;"><?= e($ngv['MoTa']) ?></p>
                                     <?php endif; ?>
                                     <div class="group-card-meta" style="font-size:0.85rem;color:var(--text-muted);">
                                         <?= (int)($ngv['SoBaiHocGan'] ?? 0) ?> bài học
@@ -338,6 +318,22 @@
                                         <?php foreach ($ngv['bai_hoc_gan'] as $bh): ?>
                                         <a class="badge-pill badge-blue" style="margin:2px;text-decoration:none;" href="<?= BASE_URL ?>/hoc-vien/bai-hoc/<?= (int)$bh['MaBaiHoc'] ?>"><?= e($bh['TieuDe']) ?></a>
                                         <?php endforeach; ?>
+                                    </p>
+                                    <?php endif; ?>
+                                    <?php if (!empty($ngv['de_thi_gan'])): ?>
+                                    <p style="margin-top:6px;">
+                                        <?php foreach ($ngv['de_thi_gan'] as $de): ?>
+                                        <a class="badge-pill badge-purple" style="margin:2px;text-decoration:none;" href="<?= BASE_URL ?>/hoc-vien/phong-thi/<?= (int)$de['MaDe'] ?>"><?= e($de['TenDe']) ?></a>
+                                        <?php endforeach; ?>
+                                    </p>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="group-card-footer" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid var(--border-color);flex-wrap:wrap;">
+                                    <span style="font-size:0.8rem;color:var(--text-muted);">Tham gia: <?= !empty($ngv['NgayThamGia']) ? date('d/m/Y', strtotime($ngv['NgayThamGia'])) : '—' ?></span>
+                                    <span class="badge-pill badge-green">Nhóm giáo viên</span>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
             </section>
