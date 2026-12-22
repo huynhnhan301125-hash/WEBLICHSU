@@ -63,7 +63,7 @@ function getSiteStats(): array {
  */
 function youtubeEmbed(string $url): string {
     if (preg_match('/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/', $url, $m)) {
-        return 'https://www.youtube.com/embed/' . $m[1];
+        return 'https://www.youtube.com/embed/' . $m[1] . '?controls=1&rel=0';
     }
     return $url;
 }
