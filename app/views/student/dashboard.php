@@ -9,6 +9,10 @@
                 <p class="dashboard-subtitle" style="color:var(--text-secondary);">Chọn lớp học, theo dõi lộ trình, xem video bài giảng và luyện thi trắc nghiệm.</p>
             </div>
             <div class="dashboard-header-actions" style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="<?= BASE_URL ?>/hoc-vien?tab=nhom-hoc"
+                   class="btn btn-outline-sm dashboard-groups-btn">
+                    Nhóm của tôi
+                </a>
                 <a href="<?= BASE_URL ?>/hoc-vien/bang-xep-hang" class="btn btn-outline-sm dashboard-bxh-btn">Bảng xếp hạng</a>
                 <a href="<?= BASE_URL ?>/hoc-vien?lop=on-thi&amp;tab=de-thi"
                    class="btn btn-primary-lg dashboard-exam-bank-btn"

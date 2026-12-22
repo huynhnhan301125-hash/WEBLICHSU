@@ -3,6 +3,10 @@ $iframeTitle     = 'Xác nhận video & Bài tập';
 $iframeBodyClass = 'lesson-exam-iframe-body';
 require APP_ROOT . '/views/layouts/iframe-top.php';
 ?>
+<?php
+$nhomId       = (int)($nhom_id ?? 0);
+$nhomQueryStr = $nhomId > 0 ? ('?nhom=' . $nhomId) : '';
+?>
 <?php if (!empty($bai_hoc)): ?>
     <?php if (!empty($just_watched)): ?>
         <div class="alert alert-success lesson-watched-alert">
@@ -38,6 +42,7 @@ require APP_ROOT . '/views/layouts/iframe-top.php';
                         <form method="post" action="<?= BASE_URL ?>/hoc-vien/xac-nhan-video" class="lesson-video-confirm-form" style="margin:0;">
                             <input type="hidden" name="ma_video" value="<?= (int)$video['MaVideo'] ?>">
                             <input type="hidden" name="ma_bai_hoc" value="<?= (int)$bai_hoc['MaBaiHoc'] ?>">
+                            <input type="hidden" name="nhom" value="<?= $nhomId ?>">
                             <input type="hidden" name="partial" value="1">
                             <?php if ($daXemVideo): ?>
                                 <button type="submit" class="btn btn-outline-sm lesson-video-confirm-btn">
@@ -94,7 +99,7 @@ require APP_ROOT . '/views/layouts/iframe-top.php';
                                 Kho câu hỏi chưa đủ (<?= (int)($de['SoCauHienCo'] ?? 0) ?>/<?= (int)$de['SoCauHoi'] ?>)
                             </span>
                         <?php else: ?>
-                            <a href="<?= BASE_URL ?>/hoc-vien/phong-thi/<?= (int)$de['MaDe'] ?>" target="_top" class="btn btn-primary-lg lesson-exam-start-btn" style="width:100%;padding:12px 20px;">
+                            <a href="<?= BASE_URL ?>/hoc-vien/phong-thi/<?= (int)$de['MaDe'] ?><?= e($nhomQueryStr) ?>" target="_top" class="btn btn-primary-lg lesson-exam-start-btn" style="width:100%;padding:12px 20px;">
                                 Bắt đầu làm bài thi →
                             </a>
                         <?php endif; ?>

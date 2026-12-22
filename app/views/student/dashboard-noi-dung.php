@@ -46,11 +46,12 @@
         </form>
     </section>
 
-    <!-- Chuyển 4 Tab bằng CSS Radio thuần (bấm chuyển tức thì, không reload) -->
+    <!-- Chuyển 5 Tab bằng CSS Radio thuần (bấm chuyển tức thì, không reload) -->
     <div class="dash-tabs-container">
         <input type="radio" name="dash_tab" id="dash-tab-lo-trinh" class="dash-tab-radio" <?= $tab === 'lo-trinh' ? 'checked' : '' ?>>
         <input type="radio" name="dash_tab" id="dash-tab-tat-ca" class="dash-tab-radio" <?= $tab === 'tat-ca' ? 'checked' : '' ?>>
         <input type="radio" name="dash_tab" id="dash-tab-de-thi" class="dash-tab-radio" <?= $tab === 'de-thi' ? 'checked' : '' ?>>
+        <input type="radio" name="dash_tab" id="dash-tab-nhom-hoc" class="dash-tab-radio" <?= $tab === 'nhom-hoc' ? 'checked' : '' ?>>
         <input type="radio" name="dash_tab" id="dash-tab-lich-su" class="dash-tab-radio" <?= $tab === 'lich-su' ? 'checked' : '' ?>>
 
         <nav class="tabs-nav" aria-label="Chuyển danh mục học tập">
@@ -62,6 +63,9 @@
             </label>
             <label for="dash-tab-de-thi" class="tab-link tab-label-de-thi">
                 Kho Đề trắc nghiệm (<?= count($danh_sach_de) ?>)
+            </label>
+            <label for="dash-tab-nhom-hoc" class="tab-link tab-label-nhom-hoc">
+                Nhóm của tôi (<?= count($nhom_hoc ?? []) ?>)
             </label>
             <label for="dash-tab-lich-su" class="tab-link tab-label-lich-su">
                 Lịch sử làm bài (<?= count($lich_su) ?>)
@@ -227,7 +231,77 @@
                 <?php endif; ?>
             </section>
 
-            <!-- TAB 4: LỊCH SỬ LÀM BÀI (UC-HV-13) -->
+            <!-- TAB 4: NHÓM HỌC TẬP CỦA GIÁO VIÊN -->
+            <section class="groups-section dash-tab-panel dash-panel-nhom-hoc">
+                <?php if (!empty($group_flash['message'])): ?>
+                    <div class="alert <?= ($group_flash['type'] ?? '') === 'error' ? 'alert-error' : 'alert-success' ?> group-flash-alert">
+                        <?= e($group_flash['message']) ?>
+                    </div>
+                <?php endif; ?>
+
+                <div class="feature-card group-join-card" style="padding:20px;margin-bottom:24px;">
+                    <div class="group-join-header" style="margin-bottom:12px;">
+                        <h2 class="group-join-title" style="font-size:1.1rem;font-weight:800;margin-bottom:4px;">Tham gia nhóm học tập</h2>
+                        <p class="group-join-desc" style="font-size:0.88rem;color:var(--text-secondary);">
+                            Nhập mã nhóm do giáo viên cung cấp để học các bài giảng, video và đề kiểm tra của lớp.
+                        </p>
+                    </div>
+                    <form method="post" action="<?= BASE_URL ?>/hoc-vien/nhom/tham-gia" class="search-bar group-join-form">
+                        <input type="hidden" name="partial" value="1">
+                        <input type="text"
+                               name="ma_tham_gia"
+                               class="form-control group-join-input"
+                               placeholder="Nhập mã nhóm (VD: SU10A2)..."
+                               maxlength="20"
+                               required
+                               style="text-transform:uppercase;">
+                        <button type="submit" class="btn btn-primary-lg group-join-btn" style="padding:10px 22px;font-size:0.95rem;">
+                            Tham gia nhóm
+                        </button>
+                    </form>
+                </div>
+
+                <?php if (empty($nhom_hoc)): ?>
+                    <div class="feature-card groups-empty" style="padding:32px;text-align:center;color:var(--text-muted);">
+                        Bạn chưa tham gia nhóm học tập nào. Hãy nhập mã nhóm từ giáo viên ở khung phía trên để bắt đầu.
+                    </div>
+                <?php else: ?>
+                    <div class="feature-grid-2 groups-grid">
+                        <?php foreach ($nhom_hoc as $nh): ?>
+                            <div class="feature-card group-card" style="padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+                                <div class="group-card-body">
+                                    <div class="group-card-badges" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                                        <span class="badge-pill badge-purple group-card-teacher">GV: <?= e($nh['TenGiaoVien']) ?></span>
+                                        <span class="badge-pill badge-blue group-card-code">Mã: <?= e($nh['MaThamGia']) ?></span>
+                                    </div>
+                                    <h3 class="group-card-title" style="font-size:1.15rem;font-weight:800;margin-bottom:8px;"><?= e($nh['TenNhom']) ?></h3>
+                                    <?php if (!empty($nh['MoTa'])): ?>
+                                        <p class="group-card-desc" style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:12px;">
+                                            <?= e($nh['MoTa']) ?>
+                                        </p>
+                                    <?php endif; ?>
+                                    <div class="group-card-meta" style="font-size:0.85rem;color:var(--text-muted);">
+                                        <?= (int)($nh['SoBaiHoc'] ?? 0) ?> bài học
+                                        &nbsp;|&nbsp; <?= (int)($nh['SoVideo'] ?? 0) ?> video
+                                        &nbsp;|&nbsp; <?= (int)($nh['SoDeThi'] ?? 0) ?> đề kiểm tra
+                                        &nbsp;|&nbsp; <?= (int)($nh['SoThanhVien'] ?? 0) ?> học viên
+                                    </div>
+                                </div>
+                                <div class="group-card-footer" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid var(--border-color);flex-wrap:wrap;">
+                                    <span style="font-size:0.8rem;color:var(--text-muted);">
+                                        Tham gia: <?= !empty($nh['NgayThamGia']) ? date('d/m/Y', strtotime($nh['NgayThamGia'])) : '—' ?>
+                                    </span>
+                                    <a href="<?= BASE_URL ?>/hoc-vien/nhom/<?= (int)$nh['MaNhom'] ?>" target="_top" class="btn btn-primary-lg group-card-cta" style="padding:9px 18px;font-size:0.9rem;">
+                                        Vào học nhóm →
+                                    </a>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </section>
+
+            <!-- TAB 5: LỊCH SỬ LÀM BÀI (UC-HV-13) -->
             <section class="history-section dash-tab-panel dash-panel-lich-su">
                 <?php if (empty($lich_su)): ?>
                     <div class="feature-card history-empty" style="padding:32px;text-align:center;color:var(--text-muted);">

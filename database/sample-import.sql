@@ -1,7 +1,5 @@
 -- =========================================================================
--- FILE MẪU NHẬP CÂU HỎI TRẮC NGHIỆM VÀO HỆ THỐNG
--- Dùng để test chức năng Quản trị viên nhập câu hỏi từ file SQL (UC-ADM-11)
--- Lưu ý bảo mật: Hệ thống chỉ chấp nhận câu lệnh INSERT INTO cau_hoi!
+-- Dữ liệu câu hỏi mẫu phục vụ kiểm thử chức năng nhập SQL (/admin/nhap-cau-hoi)
 -- =========================================================================
 
 INSERT INTO `cau_hoi` (`MaDe`, `NoiDung`, `DapAnA`, `DapAnB`, `DapAnC`, `DapAnD`, `DapAnDung`, `GiaiThich`, `DoKho`) VALUES

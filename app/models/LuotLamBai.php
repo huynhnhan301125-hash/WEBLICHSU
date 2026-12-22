@@ -246,4 +246,43 @@ class LuotLamBai {
         $stmt->execute();
         return $stmt->fetchAll();
     }
+
+    /**
+     * Lấy bảng xếp hạng riêng trong phạm vi thành viên của một nhóm học tập.
+     */
+    public function getBangXepHangNhom(int $maDe, int $maNhom, int $limit = 10): array {
+        if (!$this->db) return [];
+        $safeLimit = min(100, max(1, $limit));
+
+        $stmt = $this->db->prepare(
+            "SELECT llb.MaTaiKhoan, tk.HoTen, tk.TenDangNhap,
+                    llb.Diem AS DiemCao, llb.ThoiGianLamBai AS ThoiGianNhanh, llb.ThoiGianNopBai
+             FROM luot_lam_bai llb
+             JOIN tai_khoan tk ON llb.MaTaiKhoan = tk.MaTaiKhoan
+             JOIN nhom_hoc_vien nhv ON tk.MaTaiKhoan = nhv.MaTaiKhoan AND nhv.MaNhom = ?
+             WHERE llb.MaDe = ?
+               AND llb.Diem IS NOT NULL
+               AND llb.ThoiGianNopBai IS NOT NULL
+               AND tk.TrangThai = 'active'
+               AND NOT EXISTS (
+                   SELECT 1 FROM luot_lam_bai llb2
+                   WHERE llb2.MaDe = llb.MaDe
+                     AND llb2.MaTaiKhoan = llb.MaTaiKhoan
+                     AND llb2.Diem IS NOT NULL
+                     AND llb2.ThoiGianNopBai IS NOT NULL
+                     AND (
+                         llb2.Diem > llb.Diem
+                         OR (llb2.Diem = llb.Diem AND COALESCE(llb2.ThoiGianLamBai, 999999) < COALESCE(llb.ThoiGianLamBai, 999999))
+                         OR (llb2.Diem = llb.Diem AND COALESCE(llb2.ThoiGianLamBai, 999999) = COALESCE(llb.ThoiGianLamBai, 999999) AND llb2.MaLuotLam < llb.MaLuotLam)
+                     )
+               )
+             ORDER BY llb.Diem DESC, llb.ThoiGianLamBai ASC, llb.MaLuotLam ASC
+             LIMIT ?"
+        );
+        $stmt->bindValue(1, $maNhom, PDO::PARAM_INT);
+        $stmt->bindValue(2, $maDe, PDO::PARAM_INT);
+        $stmt->bindValue(3, $safeLimit, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
 }

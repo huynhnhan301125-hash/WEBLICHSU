@@ -1,7 +1,7 @@
 <?php
 /**
  * Model nhóm học tập do Giáo viên tạo.
- * Bảng: `nhom_hoc_tap`, `thanh_vien_nhom`, `nhom_bai_hoc`, `nhom_de_thi`.
+ * Bảng: `nhom_hoc_tap`, `thanh_vien_nhom`, `nhom_hoc_tap_bai_hoc`, `nhom_hoc_tap_de_thi`.
  */
 class NhomHocTap {
     private ?PDO $db;
@@ -29,8 +29,8 @@ class NhomHocTap {
         if (!$this->db) return [];
         $sql = "SELECT n.*,
                        (SELECT COUNT(*) FROM thanh_vien_nhom tv WHERE tv.MaNhom = n.MaNhom) AS SoThanhVien,
-                       (SELECT COUNT(*) FROM nhom_bai_hoc nb WHERE nb.MaNhom = n.MaNhom) AS SoBaiHocGan,
-                       (SELECT COUNT(*) FROM nhom_de_thi nd WHERE nd.MaNhom = n.MaNhom) AS SoDeThiGan
+                       (SELECT COUNT(*) FROM nhom_hoc_tap_bai_hoc nb WHERE nb.MaNhom = n.MaNhom) AS SoBaiHocGan,
+                       (SELECT COUNT(*) FROM nhom_hoc_tap_de_thi nd WHERE nd.MaNhom = n.MaNhom) AS SoDeThiGan
                 FROM nhom_hoc_tap n
                 WHERE n.MaGiaoVien = ?";
         $params = [$maGiaoVien];
@@ -50,8 +50,8 @@ class NhomHocTap {
         if (!$this->db) return [];
         $sql = "SELECT n.*, tk.HoTen AS TenGiaoVien, tk.TenDangNhap AS TenDangNhapGV,
                        (SELECT COUNT(*) FROM thanh_vien_nhom tv WHERE tv.MaNhom = n.MaNhom) AS SoThanhVien,
-                       (SELECT COUNT(*) FROM nhom_bai_hoc nb WHERE nb.MaNhom = n.MaNhom) AS SoBaiHocGan,
-                       (SELECT COUNT(*) FROM nhom_de_thi nd WHERE nd.MaNhom = n.MaNhom) AS SoDeThiGan
+                       (SELECT COUNT(*) FROM nhom_hoc_tap_bai_hoc nb WHERE nb.MaNhom = n.MaNhom) AS SoBaiHocGan,
+                       (SELECT COUNT(*) FROM nhom_hoc_tap_de_thi nd WHERE nd.MaNhom = n.MaNhom) AS SoDeThiGan
                 FROM nhom_hoc_tap n
                 JOIN tai_khoan tk ON n.MaGiaoVien = tk.MaTaiKhoan
                 WHERE 1 = 1";
@@ -222,7 +222,7 @@ class NhomHocTap {
     /** Mã các bài học đang gắn vào nhóm. */
     public function getAssignedBaiHocIds(int $maNhom): array {
         if (!$this->db) return [];
-        $stmt = $this->db->prepare("SELECT MaBaiHoc FROM nhom_bai_hoc WHERE MaNhom = ?");
+        $stmt = $this->db->prepare("SELECT MaBaiHoc FROM nhom_hoc_tap_bai_hoc WHERE MaNhom = ?");
         $stmt->execute([$maNhom]);
         return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
     }
@@ -230,7 +230,7 @@ class NhomHocTap {
     /** Mã các đề thi đang gắn vào nhóm. */
     public function getAssignedDeIds(int $maNhom): array {
         if (!$this->db) return [];
-        $stmt = $this->db->prepare("SELECT MaDe FROM nhom_de_thi WHERE MaNhom = ?");
+        $stmt = $this->db->prepare("SELECT MaDe FROM nhom_hoc_tap_de_thi WHERE MaNhom = ?");
         $stmt->execute([$maNhom]);
         return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
     }
@@ -239,7 +239,7 @@ class NhomHocTap {
     public function getAssignedBaiHoc(int $maNhom): array {
         if (!$this->db) return [];
         $stmt = $this->db->prepare(
-            "SELECT bh.* FROM nhom_bai_hoc nb
+            "SELECT bh.* FROM nhom_hoc_tap_bai_hoc nb
              JOIN bai_hoc bh ON nb.MaBaiHoc = bh.MaBaiHoc
              WHERE nb.MaNhom = ?
              ORDER BY bh.KhoiLop ASC, bh.ThuTu ASC"
@@ -252,7 +252,7 @@ class NhomHocTap {
     public function getAssignedDe(int $maNhom): array {
         if (!$this->db) return [];
         $stmt = $this->db->prepare(
-            "SELECT dt.*, bh.TieuDe AS TenBaiHoc FROM nhom_de_thi nd
+            "SELECT dt.*, bh.TieuDe AS TenBaiHoc FROM nhom_hoc_tap_de_thi nd
              JOIN de_trac_nghiem dt ON nd.MaDe = dt.MaDe
              LEFT JOIN bai_hoc bh ON dt.MaBaiHoc = bh.MaBaiHoc
              WHERE nd.MaNhom = ?
@@ -270,13 +270,13 @@ class NhomHocTap {
         if (!$this->db) return false;
         $this->db->beginTransaction();
         try {
-            $this->db->prepare("DELETE FROM nhom_bai_hoc WHERE MaNhom = ?")->execute([$maNhom]);
-            $this->db->prepare("DELETE FROM nhom_de_thi WHERE MaNhom = ?")->execute([$maNhom]);
-            $insBai = $this->db->prepare("INSERT IGNORE INTO nhom_bai_hoc (MaNhom, MaBaiHoc) VALUES (?, ?)");
+            $this->db->prepare("DELETE FROM nhom_hoc_tap_bai_hoc WHERE MaNhom = ?")->execute([$maNhom]);
+            $this->db->prepare("DELETE FROM nhom_hoc_tap_de_thi WHERE MaNhom = ?")->execute([$maNhom]);
+            $insBai = $this->db->prepare("INSERT IGNORE INTO nhom_hoc_tap_bai_hoc (MaNhom, MaBaiHoc) VALUES (?, ?)");
             foreach ($maBaiHocList as $maBaiHoc) {
                 if ((int)$maBaiHoc > 0) $insBai->execute([$maNhom, (int)$maBaiHoc]);
             }
-            $insDe = $this->db->prepare("INSERT IGNORE INTO nhom_de_thi (MaNhom, MaDe) VALUES (?, ?)");
+            $insDe = $this->db->prepare("INSERT IGNORE INTO nhom_hoc_tap_de_thi (MaNhom, MaDe) VALUES (?, ?)");
             foreach ($maDeList as $maDe) {
                 if ((int)$maDe > 0) $insDe->execute([$maNhom, (int)$maDe]);
             }

@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS `thanh_vien_nhom` (
 
 -- 4. Bài học 'chung' được giáo viên lựa chọn gắn vào nhóm
 --    (gỡ khỏi nhóm không ảnh hưởng dữ liệu gốc của bài học)
-CREATE TABLE IF NOT EXISTS `nhom_bai_hoc` (
+CREATE TABLE IF NOT EXISTS `nhom_hoc_tap_bai_hoc` (
     `MaNhom` INT NOT NULL,
     `MaBaiHoc` INT NOT NULL,
     `NgayGan` DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS `nhom_bai_hoc` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 5. Đề thi 'chung' được giáo viên lựa chọn gắn vào nhóm
-CREATE TABLE IF NOT EXISTS `nhom_de_thi` (
+CREATE TABLE IF NOT EXISTS `nhom_hoc_tap_de_thi` (
     `MaNhom` INT NOT NULL,
     `MaDe` INT NOT NULL,
     `NgayGan` DATETIME DEFAULT CURRENT_TIMESTAMP,

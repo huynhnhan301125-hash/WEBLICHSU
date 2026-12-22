@@ -1,6 +1,6 @@
 <?php
 /**
- * CẤU HÌNH MẪU — SAO CHÉP THÀNH config.php VÀ ĐIỀN THÔNG TIN THẬT
+ * Cấu hình mẫu kết nối CSDL MySQL và hằng số đường dẫn của ứng dụng.
  */
 
 define('DB_HOST',    'localhost');
