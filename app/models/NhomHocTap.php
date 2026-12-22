@@ -209,7 +209,7 @@ class NhomHocTap {
         $nhom = $stmt->fetchAll(PDO::FETCH_ASSOC);
         foreach ($nhom as &$n) {
             $n['bai_hoc_gan'] = $this->getAssignedBaiHoc((int)$n['MaNhom']);
-            $n['de_thi_gan']  = $this->getAssignedDeThi((int)$n['MaNhom']);
+            $n['de_thi_gan']  = $this->getAssignedDe((int)$n['MaNhom']);
         }
         unset($n);
         return $nhom;
