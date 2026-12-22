@@ -119,9 +119,9 @@ $router->post('/giao-vien/nhom/(\d+)/xoa',                       'TeacherControl
 // Đường dẫn cũ /giang-vien vẫn vào được (tương thích ngược)
 $router->get('/giang-vien',                                      'TeacherController', 'dashboard');
 $router->get('/giang-vien/nhom/(\d+)',                           'TeacherController', 'chiTietNhom');
-// Học viên tham gia nhóm bằng mã tham gia
-$router->get('/hoc-vien/tham-gia-nhom',                          'TeacherController', 'thamGiaNhomForm');
-$router->post('/hoc-vien/tham-gia-nhom',                         'TeacherController', 'thamGiaNhom');
+// Giữ đường dẫn cũ /hoc-vien/tham-gia-nhom dùng chung luồng Nhóm của tôi
+$router->get('/hoc-vien/tham-gia-nhom',                          'StudentController', 'thamGiaNhom');
+$router->post('/hoc-vien/tham-gia-nhom',                         'StudentController', 'thamGiaNhom');
 
 // ── 6. Điều hướng Request (Dispatch) ─────────────────────────────────────────
 $router->dispatch($_SERVER['REQUEST_URI'], $_SERVER['REQUEST_METHOD']);

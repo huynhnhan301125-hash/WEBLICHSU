@@ -30,40 +30,78 @@
         <form method="post" action="<?= BASE_URL ?>/giao-vien/nhom/<?= (int)$nhom['MaNhom'] ?>/chon-bai">
             <input type="hidden" name="khoi_lop" value="<?= e($khoi_lop ?? '') ?>">
 
+            <?php
+            $thuTuKhoi = ['10', '11', '12', 'on-thi'];
+            $nhomBai   = [];
+            foreach ($bai_hoc as $bh) {
+                $kl = in_array($bh['KhoiLop'] ?? '', $thuTuKhoi, true) ? $bh['KhoiLop'] : '10';
+                $nhomBai[$kl][] = $bh;
+            }
+            $nhomDe = [];
+            foreach ($de_thi as $de) {
+                $kl = ($de['LoaiDe'] === 'ThiThu' || empty($de['KhoiLop'])) ? 'on-thi' : $de['KhoiLop'];
+                if (!in_array($kl, $thuTuKhoi, true)) $kl = 'on-thi';
+                $nhomDe[$kl][] = $de;
+            }
+            $hienTieuDeLop = empty($khoi_lop);
+            ?>
+
             <div class="feature-card admin-form-card" style="margin-bottom:24px;">
                 <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:14px;">Bài học (<?= count($bai_hoc) ?>)</h2>
-                <div class="admin-checkbox-list" style="max-height:420px;">
-                    <?php foreach ($bai_hoc as $bh): ?>
-                    <label class="admin-checkbox-item">
-                        <input type="checkbox" name="bai_hoc[]" value="<?= (int)$bh['MaBaiHoc'] ?>"
-                               <?= in_array((int)$bh['MaBaiHoc'], $bai_hoc_da_chon, true) ? 'checked' : '' ?>>
-                        <span><?= e($bh['TieuDe']) ?>
-                            <span style="color:var(--text-muted);">(<?= e(khoiLopLabel($bh['KhoiLop'] ?? null)) ?> · <?= (int)$bh['SoVideo'] ?> video · <?= (int)$bh['SoDeThi'] ?> đề)</span>
-                        </span>
-                    </label>
-                    <?php endforeach; ?>
+                <div style="max-height:460px;overflow:auto;padding:14px;border:1px solid var(--border-color);border-radius:14px;background:var(--bg-subtle);">
                     <?php if (empty($bai_hoc)): ?>
                     <span style="color:var(--text-muted);">Không có bài học nào thuộc khối lớp này.</span>
+                    <?php else: ?>
+                        <?php $first = true; foreach ($thuTuKhoi as $kl): if (empty($nhomBai[$kl])) continue; ?>
+                            <?php if ($hienTieuDeLop): ?>
+                            <div style="font-size:0.82rem;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--primary-blue);margin:<?= $first ? '0' : '16px' ?> 0 8px;">
+                                <?= e(khoiLopLabel($kl)) ?>
+                            </div>
+                            <?php endif; $first = false; ?>
+                            <div class="admin-checkbox-list admin-checkbox-list-2cot" style="border:none;padding:0;background:transparent;max-height:none;overflow:visible;">
+                                <?php foreach ($nhomBai[$kl] as $bh): ?>
+                                <label class="admin-checkbox-item">
+                                    <input type="checkbox" name="bai_hoc[]" value="<?= (int)$bh['MaBaiHoc'] ?>"
+                                           <?= in_array((int)$bh['MaBaiHoc'], $bai_hoc_da_chon, true) ? 'checked' : '' ?>>
+                                    <span>
+                                        <?= e($bh['TieuDe']) ?><br>
+                                        <small style="color:var(--text-muted);"><?= (int)$bh['SoVideo'] ?> video · <?= (int)$bh['SoDeThi'] ?> đề</small>
+                                    </span>
+                                </label>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endforeach; ?>
                     <?php endif; ?>
                 </div>
             </div>
 
             <div class="feature-card admin-form-card" style="margin-bottom:24px;">
                 <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:14px;">Đề thi (<?= count($de_thi) ?>)</h2>
-                <div class="admin-checkbox-list" style="max-height:420px;">
-                    <?php foreach ($de_thi as $de): ?>
-                    <label class="admin-checkbox-item">
-                        <input type="checkbox" name="de_thi[]" value="<?= (int)$de['MaDe'] ?>"
-                               <?= in_array((int)$de['MaDe'], $de_da_chon, true) ? 'checked' : '' ?>>
-                        <span><?= e($de['TenDe']) ?>
-                            <span style="color:var(--text-muted);">
-                                (<?= $de['LoaiDe'] === 'ThiThu' ? 'Thi thử' : 'Trắc nghiệm' ?><?= !empty($de['TenBaiHoc']) ? ' · ' . e($de['TenBaiHoc']) : '' ?> · <?= (int)$de['SoCauHoi'] ?> câu · <?= (int)$de['ThoiGianGioiHan'] ?> phút)
-                            </span>
-                        </span>
-                    </label>
-                    <?php endforeach; ?>
+                <div style="max-height:460px;overflow:auto;padding:14px;border:1px solid var(--border-color);border-radius:14px;background:var(--bg-subtle);">
                     <?php if (empty($de_thi)): ?>
                     <span style="color:var(--text-muted);">Không có đề thi nào thuộc khối lớp này.</span>
+                    <?php else: ?>
+                        <?php $first = true; foreach ($thuTuKhoi as $kl): if (empty($nhomDe[$kl])) continue; ?>
+                            <?php if ($hienTieuDeLop): ?>
+                            <div style="font-size:0.82rem;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--primary-blue);margin:<?= $first ? '0' : '16px' ?> 0 8px;">
+                                <?= e(khoiLopLabel($kl)) ?>
+                            </div>
+                            <?php endif; $first = false; ?>
+                            <div class="admin-checkbox-list admin-checkbox-list-2cot" style="border:none;padding:0;background:transparent;max-height:none;overflow:visible;">
+                                <?php foreach ($nhomDe[$kl] as $de): ?>
+                                <label class="admin-checkbox-item">
+                                    <input type="checkbox" name="de_thi[]" value="<?= (int)$de['MaDe'] ?>"
+                                           <?= in_array((int)$de['MaDe'], $de_da_chon, true) ? 'checked' : '' ?>>
+                                    <span>
+                                        <?= e($de['TenDe']) ?><br>
+                                        <small style="color:var(--text-muted);">
+                                            <?= $de['LoaiDe'] === 'ThiThu' ? 'Thi thử · ' : '' ?><?= (int)$de['SoCauHoi'] ?> câu · <?= (int)$de['ThoiGianGioiHan'] ?> phút
+                                        </small>
+                                    </span>
+                                </label>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endforeach; ?>
                     <?php endif; ?>
                 </div>
             </div>

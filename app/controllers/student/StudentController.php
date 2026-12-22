@@ -5,7 +5,6 @@ require_once APP_ROOT . '/models/BaiHoc.php';
 require_once APP_ROOT . '/models/LuotXemVideo.php';
 require_once APP_ROOT . '/models/DeTracNghiem.php';
 require_once APP_ROOT . '/models/LuotLamBai.php';
-require_once APP_ROOT . '/models/NhomHoc.php';
 require_once APP_ROOT . '/models/NhomHocTap.php';
 require_once APP_ROOT . '/services/ExamService.php';
 
@@ -42,7 +41,6 @@ class StudentController extends Controller {
         $loTrinhModel = new LoTrinh();
         $bhModel      = new BaiHoc();
         $deModel      = new DeTracNghiem();
-        $nhomModel    = new NhomHoc();
 
         $selectedLoTrinh = $loTrinhId > 0 ? $loTrinhModel->getById($loTrinhId) : null;
         $danhSachLoTrinh = $loTrinhId > 0
@@ -69,8 +67,7 @@ class StudentController extends Controller {
             'lo_trinh'          => $danhSachLoTrinh,
             'tat_ca_bai'        => $bhModel->getAll($filterLop, $keyword),
             'danh_sach_de'      => $deModel->getAll($filterLop),
-            'nhom_hoc'          => $nhomModel->getNhomCuaHocVien($userId),
-            'nhom_giao_vien'    => (new NhomHocTap())->getNhomCuaHocVien($userId),
+            'nhom_hoc'          => (new NhomHocTap())->getNhomCuaHocVien($userId),
             'group_flash'       => $groupFlash,
             'lich_su'           => $luotModel->getLichSu($userId, 30),
             'completed_ids'     => $luotModel->getCompletedBaiHocIds($userId),
@@ -78,7 +75,7 @@ class StudentController extends Controller {
     }
 
     /**
-     * Xử lý học viên nhập mã tham gia nhóm học tập do giáo viên tạo.
+     * Xử lý học viên nhập mã tham gia nhóm học tập (`nhom_hoc_tap`).
      */
     public function thamGiaNhom(): void {
         Auth::requireLogin();
@@ -90,78 +87,54 @@ class StudentController extends Controller {
         $user      = Auth::getCurrentUser();
         $userId    = (int)$user['id'];
         $maThamGia = strtoupper(trim((string)($_POST['ma_tham_gia'] ?? '')));
-        $isPartial = !empty($_POST['partial']);
+
+        if (($user['vai_tro'] ?? '') !== 'hocvien') {
+            $_SESSION['student_group_flash'] = [
+                'type'    => 'error',
+                'message' => 'Chỉ tài khoản học viên mới có thể tham gia nhóm học tập.',
+            ];
+            $this->redirect('/hoc-vien?tab=nhom-hoc');
+            return;
+        }
 
         if ($maThamGia === '') {
             $_SESSION['student_group_flash'] = [
                 'type'    => 'error',
                 'message' => 'Vui lòng nhập mã tham gia nhóm do giáo viên cung cấp.',
             ];
-            $this->redirect($isPartial ? '/hoc-vien?partial=1&tab=nhom-hoc' : '/hoc-vien?tab=nhom-hoc');
+            $this->redirect('/hoc-vien?tab=nhom-hoc');
             return;
         }
 
-        $nhomModel = new NhomHoc();
-        $nhom      = $nhomModel->findByMaThamGia($maThamGia);
-
-        // Mã SV-XXXX là nhóm giáo viên: nối hai hệ thống nhóm tại đây
-        if (!$nhom) {
-            $nhomGVModel = new NhomHocTap();
-            $nhomGV      = $nhomGVModel->findByJoinCode($maThamGia);
-            if ($nhomGV && $nhomGV['TrangThai'] === 'active') {
-                $maNhomGV = (int)$nhomGV['MaNhom'];
-                if ($nhomGVModel->isMember($maNhomGV, $userId)) {
-                    $_SESSION['student_group_flash'] = [
-                        'type'    => 'success',
-                        'message' => 'Bạn đã tham gia nhóm "' . $nhomGV['TenNhom'] . '" trước đó rồi.',
-                    ];
-                } else {
-                    $nhomGVModel->addMember($maNhomGV, $userId);
-                    $_SESSION['student_group_flash'] = [
-                        'type'    => 'success',
-                        'message' => 'Tham gia thành công nhóm "' . $nhomGV['TenNhom'] . '" (GV: ' . $nhomGV['TenGiaoVien'] . ').',
-                    ];
-                }
-                $this->redirect('/hoc-vien?tab=nhom-hoc');
-                return;
-            }
-        }
-
+        $nhomModel = new NhomHocTap();
+        $nhom      = $nhomModel->findByJoinCode($maThamGia);
         if (!$nhom) {
             $_SESSION['student_group_flash'] = [
                 'type'    => 'error',
                 'message' => 'Không tìm thấy nhóm đang hoạt động với mã "' . $maThamGia . '". Vui lòng kiểm tra lại.',
             ];
-            $this->redirect($isPartial ? '/hoc-vien?partial=1&tab=nhom-hoc' : '/hoc-vien?tab=nhom-hoc');
+            $this->redirect('/hoc-vien?tab=nhom-hoc');
             return;
         }
 
         $maNhom = (int)$nhom['MaNhom'];
-        if ($nhomModel->isThanhVien($maNhom, $userId)) {
-            $_SESSION['student_group_flash'] = [
-                'type'    => 'success',
-                'message' => 'Bạn đã tham gia nhóm "' . $nhom['TenNhom'] . '" trước đó rồi.',
-            ];
-            $this->redirect($isPartial ? '/hoc-vien?partial=1&tab=nhom-hoc' : '/hoc-vien?tab=nhom-hoc');
-            return;
+        if ($nhomModel->isMember($maNhom, $userId)) {
+            $msg = 'Bạn đã tham gia nhóm "' . $nhom['TenNhom'] . '" trước đó rồi.';
+        } else {
+            $nhomModel->addMember($maNhom, $userId);
+            $msg = 'Tham gia thành công nhóm "' . $nhom['TenNhom'] . '" (GV: ' . $nhom['TenGiaoVien'] . ').';
         }
-
-        $nhomModel->thamGiaNhom($maNhom, $userId);
-        $_SESSION['student_group_flash'] = [
-            'type'    => 'success',
-            'message' => 'Tham gia thành công nhóm "' . $nhom['TenNhom'] . '" (GV: ' . $nhom['TenGiaoVien'] . ').',
-        ];
-        $this->redirect($isPartial ? '/hoc-vien?partial=1&tab=nhom-hoc' : '/hoc-vien?tab=nhom-hoc');
+        $_SESSION['student_group_flash'] = ['type' => 'success', 'message' => $msg];
+        $this->redirect('/hoc-vien?tab=nhom-hoc');
     }
 
     /**
-     * Hiển thị chi tiết một nhóm học tập và danh sách bài học, đề thi giáo viên giao cho nhóm.
+     * Hiển thị chi tiết một nhóm học tập (`nhom_hoc_tap`).
      */
     public function xemNhom(int $maNhom): void {
         Auth::requireLogin();
-        $user      = Auth::getCurrentUser();
-        $userId    = (int)$user['id'];
-        $nhomModel = new NhomHoc();
+        $userId    = (int)Auth::getCurrentUser()['id'];
+        $nhomModel = new NhomHocTap();
         $nhom      = $nhomModel->getByIdForHocVien($maNhom, $userId);
 
         if (!$nhom) {
@@ -170,20 +143,15 @@ class StudentController extends Controller {
                 'pageTitle'  => 'Không thể truy cập nhóm — Sử Việt',
                 'nhom'       => null,
                 'bai_hoc'    => [],
-                'videos'     => [],
                 'de_thi'     => [],
                 'isHomePage' => false,
             ]);
             return;
         }
 
-        $luotModel       = new LuotLamBai();
-        $lxvModel        = new LuotXemVideo();
-        $baiHocNhom      = $nhomModel->getBaiHocTrongNhom($maNhom);
-        $videoNhom       = $nhomModel->getVideoTrongNhom($maNhom);
-        $deThiNhom       = $nhomModel->getDeThiTrongNhom($maNhom);
-        $completedIds    = $luotModel->getCompletedBaiHocIds($userId);
-        $watchedVideoIds = $lxvModel->getAllWatchedVideoIds($userId);
+        $baiHocNhom   = $nhomModel->getAssignedBaiHoc($maNhom);
+        $deThiNhom    = $nhomModel->getAssignedDe($maNhom);
+        $completedIds = (new LuotLamBai())->getCompletedBaiHocIds($userId);
 
         $soBaiDat = 0;
         foreach ($baiHocNhom as $bh) {
@@ -194,23 +162,20 @@ class StudentController extends Controller {
         $tongBai = count($baiHocNhom);
 
         $this->render('student/nhom-hoc', [
-            'pageTitle'         => e($nhom['TenNhom']) . ' — Nhóm học tập',
-            'nhom'              => $nhom,
-            'bai_hoc'           => $baiHocNhom,
-            'videos'            => $videoNhom,
-            'de_thi'            => $deThiNhom,
-            'completed_ids'     => $completedIds,
-            'watched_video_ids' => $watchedVideoIds,
-            'just_watched_video'=> isset($_GET['watched_video']),
-            'so_bai_dat'        => $soBaiDat,
-            'tong_bai'          => $tongBai,
-            'tien_do_pct'       => $tongBai > 0 ? min(100, (int)round(($soBaiDat / $tongBai) * 100)) : 0,
-            'isHomePage'        => false,
+            'pageTitle'     => e($nhom['TenNhom']) . ' — Nhóm học tập',
+            'nhom'          => $nhom,
+            'bai_hoc'       => $baiHocNhom,
+            'de_thi'        => $deThiNhom,
+            'completed_ids' => $completedIds,
+            'so_bai_dat'    => $soBaiDat,
+            'tong_bai'      => $tongBai,
+            'tien_do_pct'   => $tongBai > 0 ? min(100, (int)round(($soBaiDat / $tongBai) * 100)) : 0,
+            'isHomePage'    => false,
         ]);
     }
 
     /**
-     * Xử lý học viên rời khỏi một nhóm học tập.
+     * Xử lý học viên rời khỏi một nhóm học tập (`nhom_hoc_tap`).
      */
     public function roiNhom(): void {
         Auth::requireLogin();
@@ -218,20 +183,12 @@ class StudentController extends Controller {
             $this->redirect('/hoc-vien?tab=nhom-hoc');
             return;
         }
-
-        $user      = Auth::getCurrentUser();
-        $userId    = (int)$user['id'];
-        $maNhom    = (int)($_POST['ma_nhom'] ?? 0);
-        $nhomModel = new NhomHoc();
-
+        $userId = (int)Auth::getCurrentUser()['id'];
+        $maNhom = (int)($_POST['ma_nhom'] ?? 0);
         if ($maNhom > 0) {
-            $nhomModel->roiNhom($maNhom, $userId);
-            $_SESSION['student_group_flash'] = [
-                'type'    => 'success',
-                'message' => 'Bạn đã rời khỏi nhóm học tập.',
-            ];
+            (new NhomHocTap())->removeMember($maNhom, $userId);
+            $_SESSION['student_group_flash'] = ['type' => 'success', 'message' => 'Bạn đã rời khỏi nhóm học tập.'];
         }
-
         $this->redirect('/hoc-vien?tab=nhom-hoc');
     }
 
@@ -330,7 +287,7 @@ class StudentController extends Controller {
         $userId    = (int)$user['id'];
         $partial   = $_GET['partial'] ?? '';
         $bhModel   = new BaiHoc();
-        $nhomModel = new NhomHoc();
+        $nhomModel = new NhomHocTap();
         $baiHoc    = $bhModel->getById($id);
 
         if (!$baiHoc) {
@@ -346,7 +303,7 @@ class StudentController extends Controller {
         }
 
         $nhomId = (int)($_GET['nhom'] ?? 0);
-        if ($nhomId > 0 && !$nhomModel->isThanhVien($nhomId, $userId)) {
+        if ($nhomId > 0 && !$nhomModel->isMember($nhomId, $userId)) {
             $nhomId = 0;
         }
 
@@ -401,24 +358,15 @@ class StudentController extends Controller {
             return;
         }
 
-        $user         = Auth::getCurrentUser();
-        $userId       = (int)$user['id'];
-        $maVideo      = (int)($_POST['ma_video'] ?? 0);
-        $maBaiHoc     = (int)($_POST['ma_bai_hoc'] ?? 0);
-        $nhomId       = (int)($_POST['nhom'] ?? 0);
-        $redirectNhom = (int)($_POST['redirect_nhom'] ?? 0);
-        $isPartial    = !empty($_POST['partial']);
+        $user      = Auth::getCurrentUser();
+        $userId    = (int)$user['id'];
+        $maVideo   = (int)($_POST['ma_video'] ?? 0);
+        $maBaiHoc  = (int)($_POST['ma_bai_hoc'] ?? 0);
+        $nhomId    = (int)($_POST['nhom'] ?? 0);
+        $isPartial = !empty($_POST['partial']);
 
         $lxvModel = new LuotXemVideo();
         $video    = $lxvModel->findVideoById($maVideo);
-
-        if ($redirectNhom > 0) {
-            if ($video) {
-                $lxvModel->ghiNhanXem($userId, $maVideo);
-            }
-            $this->redirect('/hoc-vien/nhom/' . $redirectNhom . '?watched_video=1#nhom-video');
-            return;
-        }
 
         $nhomParam = $nhomId > 0 ? '&nhom=' . $nhomId : '';
         if (!$video || (int)$video['MaBaiHoc'] !== $maBaiHoc) {
@@ -441,7 +389,7 @@ class StudentController extends Controller {
         $userId    = (int)$user['id'];
         $deModel   = new DeTracNghiem();
         $luotModel = new LuotLamBai();
-        $nhomModel = new NhomHoc();
+        $nhomModel = new NhomHocTap();
 
         $de = $deModel->getById($maDe);
         if (!$de) {
@@ -454,7 +402,7 @@ class StudentController extends Controller {
         }
 
         $nhomId = (int)($_GET['nhom'] ?? 0);
-        if ($nhomId > 0 && !$nhomModel->isThanhVien($nhomId, $userId)) {
+        if ($nhomId > 0 && !$nhomModel->isMember($nhomId, $userId)) {
             $nhomId = 0;
         }
 
@@ -694,8 +642,7 @@ class StudentController extends Controller {
         }
 
         if ($luot['ThoiGianNopBai'] !== null) {
-            unset($_SESSION['exam_attempts'][$maLuotLam]);
-            unset($_SESSION['exam_active_by_de'][(int)$luot['MaDe']]);
+            unset($_SESSION['exam_attempts'][$maLuotLam], $_SESSION['exam_active_by_de'][(int)$luot['MaDe']], $_SESSION['exam_group_context'][$maLuotLam]);
             if ($redirectToResult) {
                 $this->redirect('/hoc-vien/ket-qua?luot=' . $maLuotLam);
             }
@@ -724,8 +671,7 @@ class StudentController extends Controller {
         $diem    = $service->chamDiem($maLuotLam, $cauHoiIds, $traLoi, $maDe);
         $luotModel->nopBai($maLuotLam, $diem, $thoiGianLam);
 
-        unset($_SESSION['exam_attempts'][$maLuotLam]);
-        unset($_SESSION['exam_active_by_de'][$maDe]);
+        unset($_SESSION['exam_attempts'][$maLuotLam], $_SESSION['exam_active_by_de'][$maDe], $_SESSION['exam_group_context'][$maLuotLam]);
 
         if ($redirectToResult) {
             $this->redirect('/hoc-vien/ket-qua?luot=' . $maLuotLam);
@@ -771,8 +717,8 @@ class StudentController extends Controller {
         }
 
         $nhomId    = (int)($_GET['nhom'] ?? ($_SESSION['exam_group_context'][$maLuotLam] ?? 0));
-        $nhomModel = new NhomHoc();
-        if ($nhomId > 0 && !$nhomModel->isThanhVien($nhomId, $userId)) {
+        $nhomModel = new NhomHocTap();
+        if ($nhomId > 0 && !$nhomModel->isMember($nhomId, $userId)) {
             $nhomId = 0;
         }
 
@@ -812,8 +758,11 @@ class StudentController extends Controller {
             return;
         }
 
-        $nhomId    = (int)($_GET['nhom'] ?? ($_SESSION['exam_group_context'][$maLuotLam] ?? 0));
-        $cauSai    = $luotModel->getCauSaiByLuot($maLuotLam);
+        $nhomId = (int)($_GET['nhom'] ?? ($_SESSION['exam_group_context'][$maLuotLam] ?? 0));
+        if ($nhomId > 0 && !(new NhomHocTap())->isMember($nhomId, $userId)) {
+            $nhomId = 0;
+        }
+        $cauSai = $luotModel->getCauSaiByLuot($maLuotLam);
 
         $this->render('student/on-cau-sai', [
             'pageTitle'  => 'Ôn lại câu làm sai — Sử Việt',

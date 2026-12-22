@@ -259,7 +259,7 @@ class LuotLamBai {
                     llb.Diem AS DiemCao, llb.ThoiGianLamBai AS ThoiGianNhanh, llb.ThoiGianNopBai
              FROM luot_lam_bai llb
              JOIN tai_khoan tk ON llb.MaTaiKhoan = tk.MaTaiKhoan
-             JOIN nhom_hoc_vien nhv ON tk.MaTaiKhoan = nhv.MaTaiKhoan AND nhv.MaNhom = ?
+             JOIN thanh_vien_nhom tv ON tk.MaTaiKhoan = tv.MaTaiKhoan AND tv.MaNhom = ?
              WHERE llb.MaDe = ?
                AND llb.Diem IS NOT NULL
                AND llb.ThoiGianNopBai IS NOT NULL

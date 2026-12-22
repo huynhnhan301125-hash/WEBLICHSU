@@ -324,36 +324,4 @@ class TeacherController extends Controller {
         (new NhomHocTap())->delete((int)$id);
         $this->redirect('/giao-vien?msg=deleted');
     }
-
-    // ── Học viên tham gia nhóm bằng mã tham gia ─────────────────────────────
-
-    /** Form học viên nhập mã tham gia nhóm (SV-XXXX). */
-    public function thamGiaNhomForm(): void {
-        Auth::requireLogin();
-        $this->render('teacher/tham-gia-nhom', array_merge($this->flashData(), [
-            'pageTitle' => 'Tham gia nhóm học tập — Sử Việt',
-        ]));
-    }
-
-    /** Xử lý học viên tham gia nhóm bằng mã tham gia. */
-    public function thamGiaNhom(): void {
-        Auth::requireLogin();
-        $user = Auth::getCurrentUser();
-        $nhom = (new NhomHocTap())->findByJoinCode($_POST['ma_tham_gia'] ?? '');
-        if (!$nhom || $nhom['TrangThai'] === 'closed') {
-            $this->redirect('/hoc-vien/tham-gia-nhom?err=badcode');
-            return;
-        }
-        $hocVien = (new TaiKhoan())->findById((int)$user['id']);
-        $err = $this->addStudentToGroup($nhom, $hocVien);
-        if ($err === 'already') {
-            $this->redirect('/hoc-vien/tham-gia-nhom?err=already');
-            return;
-        }
-        if ($err !== '') {
-            $this->redirect('/hoc-vien/tham-gia-nhom?err=badcode');
-            return;
-        }
-        $this->redirect('/hoc-vien/tham-gia-nhom?msg=joined');
-    }
 }

@@ -80,14 +80,14 @@ class NhomHocTap {
         return $stmt->fetch() ?: null;
     }
 
-    /** Tìm nhóm theo mã tham gia (học viên nhập mã để vào nhóm). */
+    /** Tìm nhóm đang mở của giáo viên đang hoạt động theo mã tham gia. */
     public function findByJoinCode(string $maThamGia): ?array {
         if (!$this->db) return null;
         $stmt = $this->db->prepare(
             "SELECT n.*, tk.HoTen AS TenGiaoVien
              FROM nhom_hoc_tap n
              JOIN tai_khoan tk ON n.MaGiaoVien = tk.MaTaiKhoan
-             WHERE n.MaThamGia = ? LIMIT 1"
+             WHERE n.MaThamGia = ? AND n.TrangThai = 'active' AND tk.TrangThai = 'active' LIMIT 1"
         );
         $stmt->execute([strtoupper(trim($maThamGia))]);
         return $stmt->fetch() ?: null;
@@ -189,9 +189,7 @@ class NhomHocTap {
         return $stmt->fetchAll();
     }
 
-    /** Kiểm tra một học viên đã thuộc nhóm hay chưa. */
-    // Nhóm giáo viên (SV-XXXX) mà học viên đã tham gia, để hiện chung
-    // ở tab "Nhóm của tôi" phía học viên.
+    /** Nhóm giáo viên (SV-XXXX) đang mở mà học viên đã tham gia. */
     public function getNhomCuaHocVien(int $maTaiKhoan): array {
         if (!$this->db) return [];
         $stmt = $this->db->prepare(
@@ -202,18 +200,31 @@ class NhomHocTap {
              FROM thanh_vien_nhom tv
              JOIN nhom_hoc_tap n ON n.MaNhom = tv.MaNhom
              JOIN tai_khoan tk ON tk.MaTaiKhoan = n.MaGiaoVien
-             WHERE tv.MaTaiKhoan = ?
+             WHERE tv.MaTaiKhoan = ? AND n.TrangThai = 'active' AND tk.TrangThai = 'active'
              ORDER BY tv.NgayThamGia DESC"
         );
         $stmt->execute([$maTaiKhoan]);
-        $nhom = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        foreach ($nhom as &$n) {
-            $n['bai_hoc_gan'] = $this->getAssignedBaiHoc((int)$n['MaNhom']);
-            $n['de_thi_gan']  = $this->getAssignedDe((int)$n['MaNhom']);
-        }
-        unset($n);
-        return $nhom;
+        return $stmt->fetchAll();
     }
+
+    /** Thông tin chi tiết một nhóm SV-XXXX nếu học viên là thành viên và nhóm đang mở. */
+    public function getByIdForHocVien(int $maNhom, int $maTaiKhoan): ?array {
+        if (!$this->db) return null;
+        $stmt = $this->db->prepare(
+            "SELECT n.*, tk.HoTen AS TenGiaoVien, tv.NgayThamGia,
+                    (SELECT COUNT(*) FROM thanh_vien_nhom tv2 WHERE tv2.MaNhom = n.MaNhom) AS SoThanhVien
+             FROM nhom_hoc_tap n
+             JOIN thanh_vien_nhom tv ON n.MaNhom = tv.MaNhom
+             JOIN tai_khoan tk ON n.MaGiaoVien = tk.MaTaiKhoan
+             WHERE n.MaNhom = ? AND tv.MaTaiKhoan = ?
+               AND n.TrangThai = 'active' AND tk.TrangThai = 'active'
+             LIMIT 1"
+        );
+        $stmt->execute([$maNhom, $maTaiKhoan]);
+        return $stmt->fetch() ?: null;
+    }
+
+    /** Kiểm tra một học viên đã thuộc nhóm hay chưa. */
 
     public function isMember(int $maNhom, int $maTaiKhoan): bool {
         if (!$this->db) return false;
@@ -264,7 +275,10 @@ class NhomHocTap {
     public function getAssignedBaiHoc(int $maNhom): array {
         if (!$this->db) return [];
         $stmt = $this->db->prepare(
-            "SELECT bh.* FROM nhom_hoc_tap_bai_hoc nb
+            "SELECT bh.*,
+                    (SELECT COUNT(*) FROM video_bai_giang v WHERE v.MaBaiHoc = bh.MaBaiHoc AND v.TrangThai = 'active') AS SoVideo,
+                    (SELECT COUNT(*) FROM de_trac_nghiem d WHERE d.MaBaiHoc = bh.MaBaiHoc) AS SoDeThi
+             FROM nhom_hoc_tap_bai_hoc nb
              JOIN bai_hoc bh ON nb.MaBaiHoc = bh.MaBaiHoc
              WHERE nb.MaNhom = ?
              ORDER BY bh.KhoiLop ASC, bh.ThuTu ASC"
@@ -277,7 +291,9 @@ class NhomHocTap {
     public function getAssignedDe(int $maNhom): array {
         if (!$this->db) return [];
         $stmt = $this->db->prepare(
-            "SELECT dt.*, bh.TieuDe AS TenBaiHoc FROM nhom_hoc_tap_de_thi nd
+            "SELECT dt.*, bh.TieuDe AS TenBaiHoc, bh.KhoiLop,
+                    (SELECT COUNT(*) FROM cau_hoi ch WHERE ch.MaDe = dt.MaDe) AS SoCauHienCo
+             FROM nhom_hoc_tap_de_thi nd
              JOIN de_trac_nghiem dt ON nd.MaDe = dt.MaDe
              LEFT JOIN bai_hoc bh ON dt.MaBaiHoc = bh.MaBaiHoc
              WHERE nd.MaNhom = ?

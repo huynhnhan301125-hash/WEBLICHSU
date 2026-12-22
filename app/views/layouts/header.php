@@ -15,7 +15,7 @@ $currentUser = Auth::getCurrentUser();
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css?v=20261216h">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css?v=20261222">
     <?= $extraHead ?? '' ?>
 </head>
 <body>
@@ -31,7 +31,6 @@ $currentUser = Auth::getCurrentUser();
                 <a href="#hero" class="pill-link">Trang chủ</a>
                 <a href="#lop-hoc" class="pill-link">Chọn lớp học</a>
                 <a href="#lo-trinh" class="pill-link">Lộ trình</a>
-                <a href="#tai-lieu" class="pill-link">Tài liệu</a>
                 <a href="#thi-thu" class="pill-link">Thi trắc nghiệm</a>
                 <a href="#huong-dan" class="pill-link">Hướng dẫn</a>
             </nav>
@@ -42,7 +41,7 @@ $currentUser = Auth::getCurrentUser();
                 <a href="<?= BASE_URL ?>/hoc-vien" class="pill-link">Học tập</a>
                 <a href="<?= BASE_URL ?>/hoc-vien/bang-xep-hang" class="pill-link">Bảng xếp hạng</a>
                 <?php if ($currentUser['vai_tro'] === 'hocvien'): ?>
-                <a href="<?= BASE_URL ?>/hoc-vien/tham-gia-nhom" class="pill-link">Tham gia nhóm</a>
+                <a href="<?= BASE_URL ?>/hoc-vien?tab=nhom-hoc" class="pill-link">Nhóm của tôi</a>
                 <?php endif; ?>
                 <a href="<?= BASE_URL ?>/hoc-vien/ho-so" class="pill-link">Hồ sơ</a>
                 <?php if ($currentUser['vai_tro'] === 'giaovien'): ?>

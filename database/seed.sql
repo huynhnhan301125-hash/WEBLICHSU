@@ -15,12 +15,11 @@ DELETE FROM `luot_lam_bai`;
 ALTER TABLE `luot_lam_bai` AUTO_INCREMENT = 1;
 DELETE FROM `luot_xem_video`;
 ALTER TABLE `luot_xem_video` AUTO_INCREMENT = 1;
-DELETE FROM `nhom_de_thi`;
-DELETE FROM `nhom_video`;
-DELETE FROM `nhom_bai_hoc`;
-DELETE FROM `nhom_hoc_vien`;
-DELETE FROM `nhom_hoc`;
-ALTER TABLE `nhom_hoc` AUTO_INCREMENT = 1;
+DELETE FROM `nhom_hoc_tap_de_thi`;
+DELETE FROM `nhom_hoc_tap_bai_hoc`;
+DELETE FROM `thanh_vien_nhom`;
+DELETE FROM `nhom_hoc_tap`;
+ALTER TABLE `nhom_hoc_tap` AUTO_INCREMENT = 1;
 DELETE FROM `cau_hoi`;
 ALTER TABLE `cau_hoi` AUTO_INCREMENT = 1;
 DELETE FROM `de_trac_nghiem`;
@@ -37,17 +36,13 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- -------------------------------------------------------------------------
 -- 1. Tài khoản hệ thống (Admin, Giáo viên và Học viên)
 -- -------------------------------------------------------------------------
-INSERT INTO `tai_khoan` (`MaTaiKhoan`, `TenDangNhap`, `MatKhau`, `HoTen`, `Email`, `VaiTro`, `DuocCapPhep`, `TrangThai`) VALUES
-(1, 'admin', 'admin123', 'Quản trị viên Hệ thống', 'admin@webhoclichsu.edu.vn', 'admin', 1, 'active'),
-(2, 'hocvien', '123456', 'Nguyễn Văn Học Viên', 'hocvien@gmail.com', 'hocvien', 0, 'active'),
-(3, 'tranduc', '123456', 'Trần Đức Minh', 'tranduc@gmail.com', 'hocvien', 0, 'active'),
-(4, 'lethihuong', '123456', 'Lê Thị Thu Hương', 'huongle@gmail.com', 'hocvien', 0, 'active'),
-(5, 'giaovien', '123456', 'Thầy Nguyễn Minh Tuấn', 'giaovien@webhoclichsu.edu.vn', 'giaovien', 1, 'active'),
-(6, 'giaovien_cho', '123456', 'Cô Phạm Thu Hà', 'giaovien2@webhoclichsu.edu.vn', 'giaovien', 0, 'active')
-ON DUPLICATE KEY UPDATE
-    `HoTen`       = VALUES(`HoTen`),
-    `VaiTro`      = VALUES(`VaiTro`),
-    `DuocCapPhep` = VALUES(`DuocCapPhep`);
+INSERT IGNORE INTO `tai_khoan` (`MaTaiKhoan`, `TenDangNhap`, `MatKhau`, `HoTen`, `Email`, `VaiTro`, `TrangThai`) VALUES
+(1, 'admin', 'admin123', 'Quản trị viên Hệ thống', 'admin@webhoclichsu.edu.vn', 'admin', 'active'),
+(2, 'hocvien', '123456', 'Nguyễn Văn Học Viên', 'hocvien@gmail.com', 'hocvien', 'active'),
+(3, 'tranduc', '123456', 'Trần Đức Minh', 'tranduc@gmail.com', 'hocvien', 'active'),
+(4, 'lethihuong', '123456', 'Lê Thị Thu Hương', 'huongle@gmail.com', 'hocvien', 'active'),
+(5, 'giaovien', '123456', 'Thầy Nguyễn Minh Tuấn', 'giaovien@webhoclichsu.edu.vn', 'giaovien', 'active'),
+(6, 'giaovien_cho', '123456', 'Cô Phạm Thu Hà', 'giaovien2@webhoclichsu.edu.vn', 'giaovien', 'locked');
 
 -- -------------------------------------------------------------------------
 -- 2. Lộ trình học tập theo khối lớp
@@ -164,14 +159,14 @@ INSERT INTO `video_bai_giang` (`MaVideo`, `MaBaiHoc`, `TieuDe`, `MoTa`, `LoaiNgu
 -- -------------------------------------------------------------------------
 INSERT INTO `de_trac_nghiem` (`MaDe`, `TenDe`, `LoaiDe`, `MaBaiHoc`, `SoCauHoi`, `ThoiGianGioiHan`, `DiemDat`, `HienThiBXH`, `SoViTriBXH`) VALUES
 (1,  'Trắc nghiệm Bài 1 (Sử 10): Văn minh Đại Việt', 'TracNghiem', 1, 5, 10, 5.0, 1, 10),
-(2,  'Trắc nghiệm Bài 2 (Sử 10): Các dân tộc trên đất nước Việt Nam', 'TracNghiem', 2, 5, 10, 5.0, 1, 10),
+(2,  'Trắc nghiệm Bài 2 (Sử 10): Các dân tộc trên đất nước Việt Nam', 'TracNghiem', 2, 3, 10, 5.0, 1, 10),
 (3,  'Trắc nghiệm Bài 3 (Sử 10): Cộng đồng các dân tộc và đời sống văn hóa', 'TracNghiem', 3, 5, 10, 5.0, 1, 10),
 (4,  'Trắc nghiệm Bài 1 (Sử 11): Chiến tranh bảo vệ Tổ quốc trong lịch sử Việt Nam', 'TracNghiem', 4, 5, 10, 5.0, 1, 10),
 (5,  'Trắc nghiệm Bài 2 (Sử 11): Khởi nghĩa và chiến tranh giải phóng dân tộc', 'TracNghiem', 5, 5, 10, 5.0, 1, 10),
 (6,  'Trắc nghiệm Bài 3 (Sử 11): Cuộc cải cách của Hồ Quý Ly và triều Hồ', 'TracNghiem', 6, 5, 10, 5.0, 1, 10),
 (7,  'Trắc nghiệm Bài 1 (Sử 12): Cách mạng tháng Tám năm 1945', 'TracNghiem', 7, 5, 10, 5.0, 1, 10),
-(8,  'Trắc nghiệm Bài 2 (Sử 12): Cuộc kháng chiến chống Mỹ, cứu nước (1954–1975)', 'TracNghiem', 8, 5, 10, 5.0, 1, 10),
-(9,  'Trắc nghiệm Bài 3 (Sử 12): Bảo vệ Tổ quốc từ sau tháng 4/1975 đến nay', 'TracNghiem', 9, 5, 10, 5.0, 1, 10),
+(8,  'Trắc nghiệm Bài 2 (Sử 12): Cuộc kháng chiến chống Mỹ, cứu nước (1954–1975)', 'TracNghiem', 8, 4, 10, 5.0, 1, 10),
+(9,  'Trắc nghiệm Bài 3 (Sử 12): Bảo vệ Tổ quốc từ sau tháng 4/1975 đến nay', 'TracNghiem', 9, 3, 10, 5.0, 1, 10),
 (10, 'Đề thi thử Tốt nghiệp THPT môn Lịch sử — Đề tổng hợp chuẩn cấu trúc', 'ThiThu', NULL, 5, 10, 5.0, 1, 10);
 
 -- -------------------------------------------------------------------------
@@ -1242,34 +1237,26 @@ INSERT INTO `cau_hoi` (`MaDe`, `NoiDung`, `DapAnA`, `DapAnB`, `DapAnC`, `DapAnD`
  'A', 'Khác với các triều Lý – Trần dựa nhiều vào quý tộc tôn thất, Hồ Quý Ly tiến hành cải cách sâu rộng nhằm cắt giảm đặc quyền quý tộc (hạn điền, hạn nô), đề cao chữ Nôm và tăng cường quyền lực trung ương.', 'Kho');
 
 -- -------------------------------------------------------------------------
--- 8. Nhóm học tập mẫu (liên kết bài học, video và đề thi của từng lớp)
+-- 8. Nhóm học tập mẫu (dùng chung hệ thống `nhom_hoc_tap` của Giáo viên & Admin)
 -- -------------------------------------------------------------------------
-INSERT INTO `nhom_hoc` (`MaNhom`, `TenNhom`, `MoTa`, `MaThamGia`, `MaGiaoVien`, `TrangThai`) VALUES
+INSERT INTO `nhom_hoc_tap` (`MaNhom`, `TenNhom`, `MoTa`, `MaThamGia`, `MaGiaoVien`, `TrangThai`) VALUES
 (1, 'Lớp 12A1 — Ôn thi Lịch sử THPT', 'Nhóm luyện chuyên đề Cách mạng tháng Tám, Kháng chiến chống Mỹ, Bảo vệ Tổ quốc và Đề thi thử THPT (kho 20 câu).', 'SU12A1', 5, 'active'),
 (2, 'Lớp 10A2 — Văn minh Đại Việt & Cộng đồng các dân tộc', 'Nhóm học tập các chuyên đề Lịch sử Lớp 10 theo chương trình mới kèm video và trắc nghiệm.', 'SU10A2', 5, 'active');
 
-INSERT INTO `nhom_hoc_vien` (`MaNhom`, `MaTaiKhoan`) VALUES
+INSERT INTO `thanh_vien_nhom` (`MaNhom`, `MaTaiKhoan`) VALUES
 (1, 2),
 (1, 3);
 
-INSERT INTO `nhom_bai_hoc` (`MaNhom`, `MaBaiHoc`, `ThuTu`) VALUES
-(1, 7, 1),
-(1, 8, 2),
-(1, 9, 3),
-(2, 1, 1),
-(2, 2, 2),
-(2, 3, 3);
+INSERT INTO `nhom_hoc_tap_bai_hoc` (`MaNhom`, `MaBaiHoc`) VALUES
+(1, 7),
+(1, 8),
+(1, 9),
+(2, 1),
+(2, 2),
+(2, 3);
 
-INSERT INTO `nhom_video` (`MaNhom`, `MaVideo`, `ThuTu`) VALUES
-(1, 7, 1),
-(1, 8, 2),
-(1, 9, 3),
-(2, 1, 1),
-(2, 2, 2),
-(2, 3, 3);
-
-INSERT INTO `nhom_de_thi` (`MaNhom`, `MaDe`, `ThuTu`) VALUES
-(1, 7, 1),
-(1, 10, 2),
-(2, 1, 1),
-(2, 3, 2);
+INSERT INTO `nhom_hoc_tap_de_thi` (`MaNhom`, `MaDe`) VALUES
+(1, 7),
+(1, 10),
+(2, 1),
+(2, 3);
