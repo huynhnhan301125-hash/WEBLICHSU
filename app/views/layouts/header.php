@@ -15,7 +15,7 @@ $currentUser = Auth::getCurrentUser();
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css?v=20261216h">
     <?= $extraHead ?? '' ?>
 </head>
 <body>
@@ -41,8 +41,15 @@ $currentUser = Auth::getCurrentUser();
                 <?php if ($currentUser): ?>
                 <a href="<?= BASE_URL ?>/hoc-vien" class="pill-link">Học tập</a>
                 <a href="<?= BASE_URL ?>/hoc-vien/bang-xep-hang" class="pill-link">Bảng xếp hạng</a>
+                <?php if ($currentUser['vai_tro'] === 'hocvien'): ?>
+                <a href="<?= BASE_URL ?>/hoc-vien/tham-gia-nhom" class="pill-link">Tham gia nhóm</a>
+                <?php endif; ?>
                 <a href="<?= BASE_URL ?>/hoc-vien/ho-so" class="pill-link">Hồ sơ</a>
+                <?php if ($currentUser['vai_tro'] === 'giaovien'): ?>
+                <a href="<?= BASE_URL ?>/giao-vien" class="pill-link">Nhóm của tôi</a>
+                <?php endif; ?>
                 <?php if ($currentUser['vai_tro'] === 'admin'): ?>
+                <a href="<?= BASE_URL ?>/giao-vien" class="pill-link">Nhóm học tập</a>
                 <a href="<?= BASE_URL ?>/admin" class="pill-link">Quản trị</a>
                 <?php endif; ?>
                 <?php endif; ?>
@@ -52,6 +59,10 @@ $currentUser = Auth::getCurrentUser();
             <!-- Header actions -->
             <div class="header-actions">
                 <?php if ($currentUser): ?>
+                    <?php if ($isHomePage && $currentUser['vai_tro'] === 'admin'): ?>
+                    <a href="<?= BASE_URL ?>/admin" class="btn btn-outline-sm"
+                       style="background:var(--primary-blue);border-color:var(--primary-blue);color:#fff;">Quản trị</a>
+                    <?php endif; ?>
                     <a href="<?= BASE_URL ?>/hoc-vien/ho-so"
                        class="btn btn-outline-sm header-profile-btn"
                        title="Xem hồ sơ cá nhân">

@@ -57,6 +57,7 @@ class Router {
                     APP_ROOT . '/controllers/' . $className . '.php',
                     APP_ROOT . '/controllers/admin/' . $className . '.php',
                     APP_ROOT . '/controllers/student/' . $className . '.php',
+                    APP_ROOT . '/controllers/teacher/' . $className . '.php',
                 ];
 
                 $foundFile = null;

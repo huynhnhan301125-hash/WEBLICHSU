@@ -3,3 +3,9 @@ vendor/
 *.log
 .DS_Store
 Thumbs.db
+.env
+*.zip
+*.bundle
+*.bak
+*~
+CHANGELOG.md

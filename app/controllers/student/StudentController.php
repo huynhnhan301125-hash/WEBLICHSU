@@ -6,6 +6,7 @@ require_once APP_ROOT . '/models/LuotXemVideo.php';
 require_once APP_ROOT . '/models/DeTracNghiem.php';
 require_once APP_ROOT . '/models/LuotLamBai.php';
 require_once APP_ROOT . '/models/NhomHoc.php';
+require_once APP_ROOT . '/models/NhomHocTap.php';
 require_once APP_ROOT . '/services/ExamService.php';
 
 /**
@@ -37,24 +38,6 @@ class StudentController extends Controller {
         }
 
         $luotModel = new LuotLamBai();
-        if (empty($_GET['partial'])) {
-            $frameParams = array_filter([
-                'partial' => '1',
-                'lop'     => $lop,
-                'tab'     => $tab,
-                'lotrinh' => $loTrinhId > 0 ? $loTrinhId : null,
-                'q'       => $keyword !== '' ? $keyword : null,
-            ], fn($v) => $v !== null);
-
-            $this->render('student/dashboard', [
-                'pageTitle'  => 'Bảng học tập — Sử Việt',
-                'user'       => $user,
-                'thong_ke'   => $luotModel->getThongKeHocTap($userId),
-                'iframe_src' => BASE_URL . '/hoc-vien?' . http_build_query($frameParams),
-                'isHomePage' => false,
-            ]);
-            return;
-        }
 
         $loTrinhModel = new LoTrinh();
         $bhModel      = new BaiHoc();
@@ -74,7 +57,11 @@ class StudentController extends Controller {
         $groupFlash = $_SESSION['student_group_flash'] ?? null;
         unset($_SESSION['student_group_flash']);
 
-        $this->render('student/dashboard-noi-dung', [
+        $this->render('student/dashboard', [
+            'pageTitle'         => 'Bảng học tập — Sử Việt',
+            'user'              => $user,
+            'thong_ke'          => $luotModel->getThongKeHocTap($userId),
+            'isHomePage'        => false,
             'lop'               => $lop,
             'tab'               => $tab,
             'keyword'           => $keyword,
@@ -83,6 +70,7 @@ class StudentController extends Controller {
             'tat_ca_bai'        => $bhModel->getAll($filterLop, $keyword),
             'danh_sach_de'      => $deModel->getAll($filterLop),
             'nhom_hoc'          => $nhomModel->getNhomCuaHocVien($userId),
+            'nhom_giao_vien'    => (new NhomHocTap())->getNhomCuaHocVien($userId),
             'group_flash'       => $groupFlash,
             'lich_su'           => $luotModel->getLichSu($userId, 30),
             'completed_ids'     => $luotModel->getCompletedBaiHocIds($userId),
@@ -115,6 +103,29 @@ class StudentController extends Controller {
 
         $nhomModel = new NhomHoc();
         $nhom      = $nhomModel->findByMaThamGia($maThamGia);
+
+        // Mã SV-XXXX là nhóm giáo viên: nối hai hệ thống nhóm tại đây
+        if (!$nhom) {
+            $nhomGVModel = new NhomHocTap();
+            $nhomGV      = $nhomGVModel->findByJoinCode($maThamGia);
+            if ($nhomGV && $nhomGV['TrangThai'] === 'active') {
+                $maNhomGV = (int)$nhomGV['MaNhom'];
+                if ($nhomGVModel->isMember($maNhomGV, $userId)) {
+                    $_SESSION['student_group_flash'] = [
+                        'type'    => 'success',
+                        'message' => 'Bạn đã tham gia nhóm "' . $nhomGV['TenNhom'] . '" trước đó rồi.',
+                    ];
+                } else {
+                    $nhomGVModel->addMember($maNhomGV, $userId);
+                    $_SESSION['student_group_flash'] = [
+                        'type'    => 'success',
+                        'message' => 'Tham gia thành công nhóm "' . $nhomGV['TenNhom'] . '" (GV: ' . $nhomGV['TenGiaoVien'] . ').',
+                    ];
+                }
+                $this->redirect('/hoc-vien?tab=nhom-hoc');
+                return;
+            }
+        }
 
         if (!$nhom) {
             $_SESSION['student_group_flash'] = [

@@ -11,7 +11,7 @@ class AuthController extends Controller {
      */
     public function loginForm(): void {
         if (Auth::isLoggedIn()) {
-            $this->redirect(Auth::isAdmin() ? '/admin' : '/hoc-vien');
+            $this->redirect(Auth::homePath());
             return;
         }
         $this->render('auth/login', ['pageTitle' => 'Đăng nhập — Sử Việt']);
@@ -70,7 +70,7 @@ class AuthController extends Controller {
         }
 
         Auth::login($user);
-        $this->redirect($user['VaiTro'] === 'admin' ? '/admin' : '/hoc-vien');
+        $this->redirect(Auth::homePath());
     }
 
     /**
@@ -78,7 +78,7 @@ class AuthController extends Controller {
      */
     public function registerForm(): void {
         if (Auth::isLoggedIn()) {
-            $this->redirect(Auth::isAdmin() ? '/admin' : '/hoc-vien');
+            $this->redirect(Auth::homePath());
             return;
         }
         $this->render('auth/register', ['pageTitle' => 'Đăng ký miễn phí — Sử Việt']);

@@ -51,7 +51,7 @@ function getSiteStats(): array {
         $stats['hoc_vien'] = number_format($tkModel->countStudents(), 0, ',', '.');
         $stats['bai_hoc']  = number_format($bhModel->countAll(), 0, ',', '.');
         $stats['cau_hoi']  = number_format($deModel->countCauHoi(), 0, ',', '.');
-        $stats['de_thi']   = number_format($deModel->countAll(), 0, ',', '.');
+        $stats['de_thi']   = number_format($deModel->countThiThu(), 0, ',', '.');
     } catch (Throwable $e) {
         error_log($e->getMessage());
     }

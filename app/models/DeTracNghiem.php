@@ -126,6 +126,12 @@ class DeTracNghiem {
     /**
      * Đếm tổng số đề trắc nghiệm toàn hệ thống.
      */
+    /** Đếm đề thi thử (LoaiDe = 'ThiThu'). */
+    public function countThiThu(): int {
+        if (!$this->db) return 0;
+        return (int)$this->db->query("SELECT COUNT(*) FROM de_trac_nghiem WHERE LoaiDe = 'ThiThu'")->fetchColumn();
+    }
+
     public function countAll(): int {
         if (!$this->db) return 0;
         return (int)$this->db->query("SELECT COUNT(*) FROM de_trac_nghiem")->fetchColumn();
@@ -138,4 +144,44 @@ class DeTracNghiem {
         if (!$this->db) return 0;
         return (int)$this->db->query("SELECT COUNT(*) FROM cau_hoi")->fetchColumn();
     }
+
+    // ── Phần quản trị đề trắc nghiệm (Admin) ────────────────────────────────
+
+    /** Tạo đề trắc nghiệm mới, trả về mã đề vừa tạo. */
+    public function create(array $d): int {
+        if (!$this->db) return 0;
+        $stmt = $this->db->prepare(
+            "INSERT INTO de_trac_nghiem
+                (TenDe, LoaiDe, MaBaiHoc, SoCauHoi, ThoiGianGioiHan, DiemDat, HienThiBXH, SoViTriBXH)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+        );
+        $stmt->execute([
+            $d['TenDe'], $d['LoaiDe'], $d['MaBaiHoc'], $d['SoCauHoi'],
+            $d['ThoiGianGioiHan'], $d['DiemDat'], $d['HienThiBXH'], $d['SoViTriBXH'],
+        ]);
+        return (int)$this->db->lastInsertId();
+    }
+
+    /** Cập nhật cấu hình một đề trắc nghiệm. */
+    public function update(int $maDe, array $d): bool {
+        if (!$this->db) return false;
+        $stmt = $this->db->prepare(
+            "UPDATE de_trac_nghiem
+             SET TenDe = ?, LoaiDe = ?, MaBaiHoc = ?, SoCauHoi = ?, ThoiGianGioiHan = ?,
+                 DiemDat = ?, HienThiBXH = ?, SoViTriBXH = ?
+             WHERE MaDe = ?"
+        );
+        return $stmt->execute([
+            $d['TenDe'], $d['LoaiDe'], $d['MaBaiHoc'], $d['SoCauHoi'],
+            $d['ThoiGianGioiHan'], $d['DiemDat'], $d['HienThiBXH'], $d['SoViTriBXH'], $maDe,
+        ]);
+    }
+
+    /** Xóa đề (câu hỏi và lượt làm bài của đề tự xóa theo CASCADE). */
+    public function delete(int $maDe): bool {
+        if (!$this->db) return false;
+        $stmt = $this->db->prepare("DELETE FROM de_trac_nghiem WHERE MaDe = ?");
+        return $stmt->execute([$maDe]);
+    }
+
 }
